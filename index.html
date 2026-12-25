@@ -2,16 +2,517 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>اللمة</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body{font-family:sans-serif;text-align:center;padding-top:80px;background:#fff}
-h1{color:#1a9e4b;font-size:60px}
-p{color:#f07d00;font-size:22px}
+*{box-sizing:border-box}body{font-family:sans-serif;background:#fff7ed;margin:0;padding:15px 15px 85px;color:#431407}
+.logo{font-size:42px;font-weight:900;text-align:center;color:#ea580c;margin:25px 0 5px}
+.sub{text-align:center;color:#9a3412;margin-bottom:20px}
+.card{background:#fff;border:2px solid #fed7aa;border-radius:20px;padding:16px;margin:12px 0}
+input,textarea,button{width:100%;padding:13px;margin:6px 0;border-radius:14px;border:1px solid #fdba74;font-size:16px}
+button{background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;border:0;font-weight:bold}
+.white{background:#fff;color:#ea580c;border:2px solid #f97316}
+.danger{background:#fff;color:#dc2626;border:2px solid #dc2626}
+#msg{background:#ffedd5;border:2px solid #f97316;color:#9a3412;padding:12px;border-radius:14px;text-align:center;font-weight:bold;display:none;margin:10px 0}
+img.post{width:100%;border-radius:15px}
+.avatar{width:48px;height:48px;border-radius:50%;object-fit:cover;border:3px solid #f97316}
+.row{display:flex;gap:10px;align-items:center}
+.actions{display:flex;gap:8px}.actions button{flex:1}
+.nav{position:fixed;bottom:0;right:0;left:0;background:#fff;border-top:2px solid #fed7aa;display:flex;padding:8px}
+.nav button{background:#fff;color:#9a3412;margin:0;padding:8px 2px;font-size:13px}
+.nav button.on{color:#ea580c}
+.badge{background:#dc2626;color:#fff;border-radius:50%;padding:1px 7px;font-size:12px}
+h2{color:#ea580c}
+.person{display:flex;gap:10px;align-items:center;background:#fff7ed;border:2px solid #fed7aa;border-radius:16px;padding:10px;margin:8px 0}
+.person .info{flex:1}.person button{width:auto;padding:9px 12px}
+#msgs{display:flex;flex-direction:column;gap:8px;min-height:200px;margin:10px 0}
+.bubble{max-width:80%;padding:10px 14px;border-radius:18px;line-height:1.5;word-break:break-word}
+.bubble img{max-width:100%;border-radius:12px;display:block}
+.me{align-self:flex-start;background:#ea580c;color:#fff;border-bottom-right-radius:4px}
+.them{align-self:flex-end;background:#ffedd5;color:#431407;border-bottom-left-radius:4px}
+.sendRow{display:flex;gap:8px;align-items:center}.sendRow input[type=text]{flex:1}.sendRow button{width:80px}
+.sendRow label{background:#ffedd5;border:2px solid #fdba74;border-radius:14px;padding:11px;cursor:pointer}
+.stats{display:flex;gap:10px;margin:15px 0}
+.stat{flex:1;background:#fff7ed;border:2px solid #fed7aa;border-radius:16px;padding:12px;text-align:center}
+.stat b{display:block;font-size:24px;color:#ea580c}
+.notif{background:#fff7ed;border:2px solid #fed7aa;border-radius:16px;padding:12px;margin:8px 0}
+.clickable{cursor:pointer}
+#stories{display:flex;gap:12px;overflow-x:auto;padding:5px}
+.story{text-align:center;min-width:70px;cursor:pointer}
+.story img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:4px solid #f97316}
+.story small{display:block;font-size:12px}
+#storyView img{width:100%;border-radius:16px}
+.online{color:#16a34a;font-weight:bold;font-size:13px}
+.offline{color:#999;font-size:13px}
+#typing{color:#ea580c;font-weight:bold;min-height:22px}
 </style>
 </head>
 <body>
-<h1>اللمة</h1>
-<p>التطبيق كيتصايب... قريباً</p>
+<div id="msg"></div>
+
+<div id="resetBox" class="card" style="display:none">
+<h2>كلمة سر جديدة 🔑</h2>
+<input id="newPass" type="password" placeholder="كلمة السر الجديدة">
+<button type="button" onclick="setNewPass()">بدل كلمة السر</button>
+</div>
+
+<div id="auth">
+<div class="logo">اللمة 🧡</div>
+<div class="sub">صحابك، تصاورك، والهضرة في بلاصة وحدة</div>
+<div class="card">
+<input id="name" placeholder="الاسم">
+<input id="username" placeholder="@ اسم المستخدم">
+<input id="email" type="email" placeholder="الإيميل">
+<input id="pass" type="password" placeholder="كلمة السر">
+<button type="button" onclick="signUp()">إنشاء حساب</button>
+<button type="button" class="white" onclick="signIn()">تسجيل الدخول</button>
+<button type="button" class="white" onclick="forgotPass()">نسيت كلمة السر؟</button>
+</div>
+</div>
+
+<div id="app" style="display:none">
+<div class="logo" style="font-size:32px;margin:5px">اللمة 🧡</div>
+
+<section id="home">
+<div class="card">
+<div id="stories"></div>
+<input type="file" id="storyImg" accept="image/*">
+<input id="storyText" placeholder="كتب شي حاجة في الستوري...">
+<button type="button" onclick="addStory()">حط ستوري ⏰ 12 ساعة</button>
+</div>
+<div id="storyView"></div>
+<div class="card">
+<input id="search" placeholder="🔍 قلب على شي واحد بالاسم ولا @" oninput="searchPeople(this.value)">
+<div id="searchResults"></div>
+</div>
+<div class="card">
+<textarea id="postText" placeholder="أش بان ليك؟ كتب شي حاجة..."></textarea>
+<input type="file" id="postImg" accept="image/*">
+<button type="button" onclick="addPost()">حط نشوفوك 📸</button>
+</div>
+<div id="feed"></div>
+</section>
+
+<section id="chat" style="display:none">
+<div id="peopleBox" class="card">
+<h2>الهضرة 💬</h2>
+<input placeholder="🔍 قلب على شي واحد" oninput="searchPeople(this.value,'people')">
+<div id="people"></div>
+</div>
+<div id="talkBox" class="card" style="display:none">
+<button type="button" class="white" onclick="backToPeople()">← رجع للناس</button>
+<div class="row clickable" style="margin-top:10px" onclick="openProfile(talkWith.id)">
+<img id="talkAvatar" class="avatar">
+<div><b id="talkName"></b><br><small id="talkUser"></small><br><span id="talkStatus"></span></div>
+</div>
+<div id="typing"></div>
+<div id="msgs"></div>
+<div class="sendRow">
+<label>📸<input type="file" accept="image/*" style="display:none" onchange="sendImg(this)"></label>
+<input type="text" id="msgText" placeholder="كتب ميساج..." oninput="sendTyping()" onkeydown="if(event.key=='Enter')sendMsg()">
+<button type="button" onclick="sendMsg()">صيفط</button>
+</div>
+</div>
+</section>
+
+<section id="notifs" style="display:none">
+<div class="card">
+<h2>الإشعارات 🔔</h2>
+<button type="button" onclick="enableNotifs()">شعل إشعارات التيليفون</button>
+<div id="notifList"></div>
+</div>
+</section>
+
+<section id="userPage" style="display:none">
+<button type="button" class="white" onclick="show('home')">← رجع للمة</button>
+<div class="card" style="text-align:center">
+<img id="uAvatar" class="avatar" style="width:90px;height:90px">
+<h2 id="uName"></h2><p id="uUser"></p><p id="uStatus"></p>
+<div class="stats">
+<div class="stat"><b id="uPostsCount">0</b>منشورات</div>
+<div class="stat"><b id="uFriendsCount">0</b>أصدقاء</div>
+</div>
+<div class="actions">
+<button type="button" onclick="followUser(viewing.id)">لمّني 🧡</button>
+<button type="button" class="white" onclick="chatWith(viewing.id)">هضر معاه 💬</button>
+</div>
+</div>
+<h2>منشوراتو 📸</h2>
+<div id="uPosts"></div>
+</section>
+
+<section id="profilePage" style="display:none">
+<div class="card" style="text-align:center">
+<img id="myAvatar" class="avatar" style="width:90px;height:90px">
+<h2 id="myName"></h2><p id="myUser"></p>
+<div class="stats">
+<div class="stat"><b id="postsCount">0</b>منشورات</div>
+<div class="stat"><b id="friendsCount">0</b>أصدقاء</div>
+</div>
+<input id="editName" placeholder="الاسم الجديد">
+<input id="editUser" placeholder="@ اسم المستخدم الجديد">
+<button type="button" onclick="saveProfile()">حفظ الاسم ✅</button>
+<input type="file" accept="image/*" onchange="changeAvatar(this)">
+<button type="button" class="white" onclick="logout()">تسجيل الخروج</button>
+</div>
+<h2>منشوراتي 📸</h2>
+<div id="myPosts"></div>
+</section>
+
+<div class="nav">
+<button type="button" class="on" onclick="show('home',this)">🏠<br>اللمة</button>
+<button type="button" onclick="show('chat',this);loadPeople()">💬 <span id="unreadBadge"></span><br>الهضرة</button>
+<button type="button" onclick="show('home',this)">📸<br>حط نشوفوك</button>
+<button type="button" onclick="show('notifs',this);loadNotifs()">🔔<br>الإشعارات</button>
+<button type="button" onclick="show('profilePage',this);loadProfile()">👤<br>بلاصتي</button>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const AV="https://ui-avatars.com/api/?background=f97316&color=fff&name=L";
+function msg(t){$("msg").style.display="block";$("msg").textContent=t;window.scrollTo(0,0)}
+window.onerror=e=>msg("خطأ: "+e);
+let sb=null,user=null,profile=null,talkWith=null,viewing=null,chatTimer=null,allPeople=[],onlineIds=new Set(),presenceCh=null,prevUnread=0,typingTimer=null,lastTypingSent=0;
+try{sb=supabase.createClient("https://llzampiuxvhmyrmazayj.supabase.co","sb_publishable_9haYIdKxdEIhBphExvUkvQ_JMb1wnww")}catch(e){msg("خطأ في الربط: "+e.message)}
+if(location.hash.includes("type=recovery"))$("resetBox").style.display="block";
+
+function show(id,btn){
+ ["home","chat","notifs","userPage","profilePage"].forEach(x=>$(x).style.display=x==id?"block":"none");
+ if(btn){document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("on"));btn.classList.add("on")}
+ if(id!="chat"&&chatTimer){clearInterval(chatTimer);chatTimer=null}
+ window.scrollTo(0,0);
+}
+async function compress(file){
+ return new Promise(res=>{
+  const img=new Image();
+  img.onload=()=>{
+   let w=img.width,h=img.height,q=.8;const c=document.createElement("canvas");
+   const make=()=>{c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);
+    let d=c.toDataURL("image/jpeg",q);
+    if(d.length>68000&&q>.2){q-=.1;make()}
+    else if(d.length>68000&&w>300){w*=.8;h*=.8;make()}
+    else res(d)};make();
+  };img.src=URL.createObjectURL(file);
+ });
+}
+async function forgotPass(){
+ const email=$("email").value.trim();
+ if(!email)return msg("كتب الإيميل ديالك اللول، من بعد ضغط نسيت كلمة السر");
+ const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.href.split("#")[0]});
+ if(error)return msg("خطأ: "+error.message);
+ msg("صيفطنا ليك رابط في الإيميل 📩 حلّو وبدل كلمة السر");
+}
+async function setNewPass(){
+ if($("newPass").value.length<6)return msg("كلمة السر خاصها 6 حروف على الأقل");
+ const {error}=await sb.auth.updateUser({password:$("newPass").value});
+ if(error)return msg("خطأ: "+error.message);
+ $("resetBox").style.display="none";
+ msg("تبدلات كلمة السر ✅ دابا سجل الدخول بيها");
+}
+async function signUp(){
+ try{
+  msg("كنصايبو حسابك... تسنى شوية 🧡");
+  if(!$("email").value||$("pass").value.length<6)return msg("دخل إيميل صحيح وكلمة سر فيها 6 حروف على الأقل");
+  const {data,error}=await sb.auth.signUp({email:$("email").value.trim(),password:$("pass").value});
+  if(error)return msg("خطأ: "+error.message);
+  if(data.user)await sb.from("profiles").upsert({id:data.user.id,email:$("email").value.trim(),name:$("name").value||"مستخدم اللمة",username:$("username").value.replace("@","")||"user"+Math.floor(Math.random()*9999)});
+  if(data.session){user=data.user;msg("مرحبا بيك في اللمة 🧡");start()}
+  else msg("تصايب حسابك ✅ شوف الإيميل ديالك وأكد الحساب، من بعد سجل الدخول");
+ }catch(e){msg("خطأ: "+e.message)}
+}
+async function signIn(){
+ try{
+  msg("كندخلوك لللمة... تسنى شوية 🧡");
+  const {data,error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("pass").value});
+  if(error)return msg("خطأ: "+error.message);
+  user=data.user;msg("مرحبا بيك في اللمة 🧡");start();
+ }catch(e){msg("خطأ: "+e.message)}
+}
+function statusHTML(id){
+ return onlineIds.has(id)?'<span class="online">🟢 متصل دابا</span>':'<span class="offline">⚪ ماشي متصل</span>';
+}
+function startPresence(){
+ presenceCh=sb.channel("online",{config:{presence:{key:user.id}}});
+ presenceCh.on("presence",{event:"sync"},()=>{
+  onlineIds=new Set(Object.keys(presenceCh.presenceState()));
+  if(talkWith)$("talkStatus").innerHTML=statusHTML(talkWith.id);
+  if(viewing)$("uStatus").innerHTML=statusHTML(viewing.id);
+  if($("chat").style.display!="none"&&!talkWith)loadPeople();
+ });
+ presenceCh.on("broadcast",{event:"typing"},({payload})=>{
+  if(talkWith&&payload.from==talkWith.id&&payload.to==user.id){
+   $("typing").textContent="كيكتب... ✍️";
+   clearTimeout(typingTimer);
+   typingTimer=setTimeout(()=>$("typing").textContent="",2500);
+  }
+ });
+ presenceCh.subscribe(async s=>{
+  if(s==="SUBSCRIBED")await presenceCh.track({online_at:new Date().toISOString()});
+ });
+}
+function sendTyping(){
+ if(!talkWith||!presenceCh)return;
+ const now=Date.now();
+ if(now-lastTypingSent<1500)return;
+ lastTypingSent=now;
+ presenceCh.send({type:"broadcast",event:"typing",payload:{from:user.id,to:talkWith.id}});
+}
+async function enableNotifs(){
+ if(!("Notification" in window))return msg("هاد المتصفح ما كيدعمش الإشعارات، غادي تخدم في التطبيق");
+ const p=await Notification.requestPermission();
+ msg(p==="granted"?"تشعلات الإشعارات 🔔":"ما عطيتيناش الإذن ديال الإشعارات");
+}
+function notify(title,body){
+ if("Notification" in window&&Notification.permission==="granted"){
+  try{new Notification(title,{body})}catch(e){}
+ }
+}
+async function start(){
+ $("auth").style.display="none";$("app").style.display="block";
+ let {data}=await sb.from("profiles").select("*").eq("id",user.id).single();
+ if(!data){
+  await sb.from("profiles").insert({id:user.id,email:user.email,name:user.email.split("@")[0],username:user.email.split("@")[0]+Math.floor(Math.random()*999)});
+  data=(await sb.from("profiles").select("*").eq("id",user.id).single()).data;
+ }
+ profile=data||{};
+ $("myName").textContent=profile.name||"";
+ $("myUser").textContent="@"+(profile.username||"");
+ $("editName").value=profile.name||"";
+ $("editUser").value=profile.username||"";
+ $("myAvatar").src=profile.avatar||AV;
+ startPresence();
+ loadStories();loadPosts();loadProfile();loadPeople();updateUnread(true);
+ setInterval(()=>updateUnread(),5000);
+}
+async function saveProfile(){
+ const name=$("editName").value.trim(),username=$("editUser").value.trim().replace("@","");
+ if(!name||!username)return msg("كتب الاسم و@ بجوج");
+ const {error}=await sb.from("profiles").update({name,username}).eq("id",user.id);
+ if(error)return msg("خطأ: "+error.message);
+ profile.name=name;profile.username=username;
+ $("myName").textContent=name;$("myUser").textContent="@"+username;
+ msg("تبدل الاسم ✅");loadPosts();
+}
+async function addStory(){
+ let img="";
+ if($("storyImg").files[0])img=await compress($("storyImg").files[0]);
+ if(!img&&!$("storyText").value.trim())return msg("ختار تصويرة ولا كتب شي حاجة في الستوري");
+ const {error}=await sb.from("posts").insert({user_id:user.id,type:"story",text:$("storyText").value,image:img});
+ if(error)return msg("خطأ: "+error.message);
+ $("storyImg").value="";$("storyText").value="";
+ msg("تحطات الستوري ⏰ غادي تبقى 12 ساعة");loadStories();
+}
+async function loadStories(){
+ const since=new Date(Date.now()-12*60*60*1000).toISOString();
+ const {data:stories}=await sb.from("posts").select("*").eq("type","story").gte("created_at",since).order("created_at",{ascending:false});
+ const {data:profiles}=await sb.from("profiles").select("*");
+ window._stories=stories||[];
+ $("stories").innerHTML=(stories||[]).map((s,i)=>{
+  const u=(profiles||[]).find(x=>x.id==s.user_id)||{};
+  return `<div class="story" onclick="viewStory(${i})"><img src="${u.avatar||AV}"><small>${u.name||"مستخدم"}</small></div>`;
+ }).join("")||"<p>ما كاينة حتى ستوري، حط نتا اللول ⏰</p>";
+}
+function viewStory(i){
+ const s=window._stories[i];
+ if(!s)return;
+ $("storyView").innerHTML=`<div class="card"><p>${s.text||""}</p>${s.image?`<img src="${s.image}">`:""}<button type="button" class="white" onclick="document.getElementById('storyView').innerHTML=''">سد الستوري</button></div>`;
+ window.scrollTo(0,0);
+}
+function personHTML(p,unread){
+ return `<div class="person">
+  <img class="avatar clickable" src="${p.avatar||AV}" onclick="openProfile('${p.id}')">
+  <div class="info clickable" onclick="openProfile('${p.id}')"><b>${p.name||"مستخدم"}</b> ${unread?`<span class="badge">${unread}</span>`:""}<br><small>@${p.username||""}</small><br>${statusHTML(p.id)}</div>
+  <button type="button" onclick="chatWith('${p.id}')">💬 هضر</button>
+ </div>`;
+}
+async function getPeople(){
+ const {data}=await sb.from("profiles").select("*");
+ allPeople=(data||[]).filter(p=>p.id!=user.id);
+ return allPeople;
+}
+async function searchPeople(q,target){
+ q=(q||"").trim().toLowerCase().replace("@","");
+ const box=target?$(target):$("searchResults");
+ if(!q&&!target){box.innerHTML="";return}
+ const people=await getPeople();
+ const found=people.filter(p=>!q||(p.name||"").toLowerCase().includes(q)||(p.username||"").toLowerCase().includes(q));
+ box.innerHTML=found.map(p=>personHTML(p)).join("")||"<p>ما لقينا حتى واحد بهاد الاسم</p>";
+}
+async function openProfile(id){
+ if(id==user.id){show('profilePage');loadProfile();return}
+ const people=await getPeople();
+ viewing=people.find(p=>p.id==id);
+ if(!viewing)return;
+ show('userPage');
+ $("uName").textContent=viewing.name||"مستخدم";
+ $("uUser").textContent="@"+(viewing.username||"");
+ $("uStatus").innerHTML=statusHTML(id);
+ $("uAvatar").src=viewing.avatar||AV;
+ const {data:posts}=await sb.from("posts").select("*").eq("user_id",id).neq("type","story").order("created_at",{ascending:false});
+ const {data:follows}=await sb.from("follows").select("*").eq("following_id",id);
+ $("uPostsCount").textContent=(posts||[]).length;
+ $("uFriendsCount").textContent=(follows||[]).length;
+ $("uPosts").innerHTML=(posts||[]).map(p=>`<div class="card"><p>${p.text||""}</p>${p.image?`<img class="post" src="${p.image}">`:""}</div>`).join("")||"<div class='card'>ما عندو حتى منشور</div>";
+}
+async function loadNotifs(){
+ const {data:profiles}=await sb.from("profiles").select("*");
+ const name=id=>{const p=(profiles||[]).find(x=>x.id==id)||{};return p.name||"شي واحد"};
+ const {data:myPosts}=await sb.from("posts").select("id").eq("user_id",user.id);
+ const ids=(myPosts||[]).map(p=>p.id);
+ const {data:likes}=await sb.from("likes").select("*").order("created_at",{ascending:false});
+ const {data:comments}=await sb.from("comments").select("*").order("created_at",{ascending:false});
+ const {data:follows}=await sb.from("follows").select("*").eq("following_id",user.id);
+ const {data:msgs}=await sb.from("messages").select("*").eq("receiver_id",user.id).order("created_at",{ascending:false});
+ let list=[];
+ (likes||[]).filter(l=>ids.includes(l.post_id)&&l.user_id!=user.id).forEach(l=>list.push(`⭐ <b>${name(l.user_id)}</b> عجبو منشورك`));
+ (comments||[]).filter(c=>ids.includes(c.post_id)&&c.user_id!=user.id).forEach(c=>list.push(`💬 <b>${name(c.user_id)}</b> علق: ${c.text}`));
+ (follows||[]).forEach(f=>list.push(`🧡 <b>${name(f.follower_id)}</b> تلم معاك`));
+ (msgs||[]).slice(0,10).forEach(m=>list.push(`💬 <b>${name(m.sender_id)}</b> صيفط ليك ميساج`));
+ $("notifList").innerHTML=list.map(n=>`<div class="notif">${n}</div>`).join("")||"<p>ما كاين حتى إشعار دابا</p>";
+}
+async function updateUnread(first){
+ if(!user)return[];
+ const {data}=await sb.from("messages").select("*").eq("receiver_id",user.id);
+ let total=0;
+ (data||[]).forEach(m=>{
+  const seen=localStorage.getItem("seen_"+m.sender_id)||"";
+  if(m.created_at>seen)total++;
+ });
+ if(!first&&total>prevUnread)notify("اللمة 🧡","وصلك ميساج جديد 💬");
+ prevUnread=total;
+ $("unreadBadge").innerHTML=total?`<span class="badge">${total}</span>`:"";
+ return data||[];
+}
+async function loadPeople(){
+ const people=await getPeople();
+ const msgs=await updateUnread(true);
+ $("people").innerHTML=people.map(p=>{
+  const seen=localStorage.getItem("seen_"+p.id)||"";
+  const unread=(msgs||[]).filter(m=>m.sender_id==p.id&&m.created_at>seen).length;
+  return personHTML(p,unread);
+ }).join("")||"<p>ما كاين حتى واحد آخر دابا. خاص صاحبك يصايب حساب حتى هو.</p>";
+}
+async function chatWith(id){
+ await getPeople();
+ talkWith=allPeople.find(p=>p.id==id);
+ if(!talkWith)return;
+ show('chat');
+ $("peopleBox").style.display="none";$("talkBox").style.display="block";
+ $("talkName").textContent=talkWith.name||"مستخدم";
+ $("talkUser").textContent="@"+(talkWith.username||"");
+ $("talkStatus").innerHTML=statusHTML(id);
+ $("talkAvatar").src=talkWith.avatar||AV;
+ loadMsgs();
+ if(chatTimer)clearInterval(chatTimer);
+ chatTimer=setInterval(loadMsgs,3000);
+}
+function backToPeople(){
+ talkWith=null;
+ if(chatTimer){clearInterval(chatTimer);chatTimer=null}
+ $("talkBox").style.display="none";$("peopleBox").style.display="block";
+ loadPeople();
+}
+async function sendMsg(){
+ const t=$("msgText").value.trim();
+ if(!t||!talkWith)return;
+ $("msgText").value="";
+ const {error}=await sb.from("messages").insert({sender_id:user.id,receiver_id:talkWith.id,text:t});
+ if(error)return msg("خطأ: "+error.message);
+ loadMsgs();
+}
+async function sendImg(input){
+ if(!input.files[0]||!talkWith)return;
+ const img=await compress(input.files[0]);
+ const {error}=await sb.from("messages").insert({sender_id:user.id,receiver_id:talkWith.id,text:"IMG::"+img});
+ if(error)return msg("خطأ: "+error.message);
+ loadMsgs();
+}
+async function loadMsgs(){
+ if(!talkWith)return;
+ const {data,error}=await sb.from("messages").select("*")
+  .or(`and(sender_id.eq.${user.id},receiver_id.eq.${talkWith.id}),and(sender_id.eq.${talkWith.id},receiver_id.eq.${user.id})`)
+  .order("created_at");
+ if(error)return msg("خطأ: "+error.message);
+ $("msgs").innerHTML=(data||[]).map(m=>{
+  const body=(m.text||"").startsWith("IMG::")?`<img src="${m.text.slice(5)}">`:(m.text||"");
+  return `<div class="bubble ${m.sender_id==user.id?'me':'them'}">${body}</div>`;
+ }).join("")||"<p style='text-align:center'>ما كاينة حتى هضرة، بدا نتا اللول 🧡</p>";
+ localStorage.setItem("seen_"+talkWith.id,new Date().toISOString());
+ updateUnread(true);
+}
+async function loadProfile(){
+ const {data:posts}=await sb.from("posts").select("*").eq("user_id",user.id).neq("type","story").order("created_at",{ascending:false});
+ const {data:follows}=await sb.from("follows").select("*").eq("following_id",user.id);
+ $("postsCount").textContent=(posts||[]).length;
+ $("friendsCount").textContent=(follows||[]).length;
+ $("myPosts").innerHTML=(posts||[]).map(p=>`
+  <div class="card"><p>${p.text||""}</p>${p.image?`<img class="post" src="${p.image}">`:""}
+  <button type="button" class="danger" onclick="deletePost('${p.id}')">🗑️ مسح هاد المنشور</button></div>`).join("")||"<div class='card'>ما حطيتي حتى منشور، حط اللول 📸</div>";
+}
+async function deletePost(id){
+ const {error}=await sb.from("posts").delete().eq("id",id).eq("user_id",user.id);
+ if(error)return msg("خطأ: "+error.message);
+ msg("تمسح المنشور ✅");loadPosts();loadProfile();loadStories();
+}
+async function changeAvatar(i){
+ if(!i.files[0])return;
+ const img=await compress(i.files[0]);
+ await sb.from("profiles").update({avatar:img}).eq("id",user.id);
+ $("myAvatar").src=img;msg("تبدلات تصويرتك ✅");loadPosts();loadStories();
+}
+async function addPost(){
+ try{
+  msg("كنحطو المنشور...");
+  let img="";if($("postImg").files[0])img=await compress($("postImg").files[0]);
+  const {error}=await sb.from("posts").insert({user_id:user.id,type:img?"image":"text",text:$("postText").value,image:img});
+  if(error)return msg("خطأ: "+error.message);
+  $("postText").value="";$("postImg").value="";msg("تحط المنشور ✅");loadPosts();loadProfile();
+ }catch(e){msg("خطأ: "+e.message)}
+}
+async function loadPosts(){
+ const {data:posts}=await sb.from("posts").select("*").neq("type","story").order("created_at",{ascending:false});
+ const {data:profiles}=await sb.from("profiles").select("*");
+ const {data:likes}=await sb.from("likes").select("*");
+ const {data:comments}=await sb.from("comments").select("*").order("created_at");
+ $("feed").innerHTML=(posts||[]).map(p=>{
+  const u=(profiles||[]).find(x=>x.id==p.user_id)||{};
+  const postLikes=(likes||[]).filter(x=>x.post_id==p.id);
+  const mine=postLikes.some(x=>x.user_id==user.id);
+  const cs=(comments||[]).filter(x=>x.post_id==p.id);
+  return `<div class="card">
+   <div class="row clickable" onclick="openProfile('${p.user_id}')"><img class="avatar" src="${u.avatar||AV}">
+   <div><b>${u.name||"مستخدم"}</b><br><small>@${u.username||""}</small><br>${statusHTML(p.user_id)}</div></div>
+   <p>${p.text||""}</p>${p.image?`<img class="post" src="${p.image}">`:""}
+   <div class="actions">
+    <button type="button" class="${mine?'':'white'}" onclick="likePost('${p.id}')">${mine?'⭐ عجبني':'☆ عجبني'} ${postLikes.length}</button>
+    <button type="button" class="white" onclick="followUser('${p.user_id}')">لمّني 🧡</button>
+   </div>
+   ${p.user_id==user.id?`<button type="button" class="danger" onclick="deletePost('${p.id}')">🗑️ مسح</button>`:""}
+   ${cs.map(c=>`<p>💬 ${c.text}</p>`).join("")}
+   <input id="c-${p.id}" placeholder="أش بان ليك؟">
+   <button type="button" class="white" onclick="commentPost('${p.id}')">علق</button>
+  </div>`;
+ }).join("")||"<div class='card'>ما كاين حتى منشور، حط نتا اللول 📸</div>";
+}
+async function likePost(id){
+ const {data}=await sb.from("likes").select("*").eq("post_id",id).eq("user_id",user.id);
+ if(data&&data.length)await sb.from("likes").delete().eq("post_id",id).eq("user_id",user.id);
+ else await sb.from("likes").insert({post_id:id,user_id:user.id});
+ loadPosts();
+}
+async function followUser(id){
+ if(id==user.id)return msg("هادا نتا 😄");
+ const {error}=await sb.from("follows").insert({follower_id:user.id,following_id:id});
+ msg(error?"راك ديجا متبعو":"صافي، تلميتو 🧡");
+}
+async function commentPost(id){
+ const t=$("c-"+id).value;if(!t)return;
+ await sb.from("comments").insert({post_id:id,user_id:user.id,text:t});loadPosts();
+}
+async function logout(){await sb.auth.signOut();location.reload()}
+if(sb)sb.auth.getSession().then(({data})=>{if(data.session){user=data.session.user;start()}});
+</script>
 </body>
 </html>
