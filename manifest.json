@@ -1,0 +1,16 @@
+{
+  "name": "اللمة",
+  "short_name": "اللمة",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f0f12",
+  "theme_color": "#0f0f12",
+  "icons": [
+    {
+      "src": "/1351eb51-3717-43af-a7e5-6c868160ea6f.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
