@@ -10,6 +10,7 @@
 body{font-family:sans-serif;background:#000;color:#fff;margin:0;padding:12px 12px 78px}
 body.typing,body.inChat{padding-bottom:12px}
 body.typing .nav,body.inChat .nav{display:none}
+body.inReels{padding:0 0 64px}
 .logo{font-size:38px;font-weight:900;text-align:center;margin:22px 0 4px}
 .sub{text-align:center;color:#a8a8a8;margin-bottom:18px}
 .card{background:#000;border:1px solid #262626;border-radius:16px;padding:14px;margin:10px 0}
@@ -18,7 +19,7 @@ button{background:#0095f6;border:0;font-weight:bold}
 button:active{transform:scale(.97)}
 .white{background:#363636;color:#fff;border:0}
 .danger{background:#262626;color:#ed4956;border:0}
-#msg{background:#262626;color:#fff;padding:12px;border-radius:12px;text-align:center;font-weight:bold;display:none;margin:8px 0;position:relative;z-index:60}
+#msg{background:#262626;color:#fff;padding:12px;border-radius:12px;text-align:center;font-weight:bold;display:none;margin:8px;position:relative;z-index:60}
 img.post{width:100%;border-radius:8px;margin:4px 0}
 .avatar{width:48px;height:48px;border-radius:50%;object-fit:cover}
 .row{display:flex;gap:10px;align-items:center}
@@ -95,7 +96,7 @@ h2{font-size:20px}
 .stickers button{width:auto;font-size:24px;background:#262626;padding:6px 10px}
 canvas#drawCanvas{width:100%;border-radius:12px;touch-action:none;background:#fff}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
-.grid img,.grid .tile{width:100%;aspect-ratio:1;object-fit:cover;background:#262626;display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;overflow:hidden}
+.grid img,.grid video,.grid .tile{width:100%;aspect-ratio:1;object-fit:cover;background:#262626;display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;overflow:hidden}
 .profileHead{display:flex;align-items:center;gap:18px;margin:14px 0}
 .profileHead .avatar{width:84px;height:84px}
 .infoBtns{display:flex;gap:8px;text-align:center;margin:16px 0}
@@ -131,12 +132,29 @@ canvas#drawCanvas{width:100%;border-radius:12px;touch-action:none;background:#ff
 .commentSend input{flex:1;border-radius:30px}
 .commentSend button{width:70px;border-radius:30px}
 .chip{display:inline-block;background:#262626;border-radius:20px;padding:7px 13px;margin:3px;cursor:pointer}
+#reelsPage{direction:ltr}
+.reelsTop{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;text-shadow:0 2px 8px #000}
+.reelsTop b{font-size:22px}
+.reelsTop label{font-size:28px;cursor:pointer}
+#reelsList{height:calc(100dvh - 64px);overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
+#reelsList::-webkit-scrollbar{display:none}
+.reel{position:relative;height:calc(100dvh - 64px);scroll-snap-align:start;scroll-snap-stop:always;background:#111;overflow:hidden}
+.reel video{width:100%;height:100%;object-fit:cover;display:block}
+.reelInfo{position:absolute;left:14px;right:82px;bottom:22px;z-index:3;text-shadow:0 2px 8px #000}
+.reelInfo .row{margin-bottom:8px}
+.reelInfo .avatar{width:38px;height:38px}
+.reelActions{position:absolute;right:10px;bottom:22px;z-index:3;display:flex;flex-direction:column;gap:18px;text-align:center;text-shadow:0 2px 8px #000}
+.reelActions button{background:none;width:52px;padding:0;margin:0;font-size:31px}
+.reelActions small{display:block;font-size:13px;font-weight:bold}
+.reelHeart{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:120px;opacity:0;pointer-events:none;transform:scale(.4);transition:.25s;z-index:4}
+.reelHeart.show{opacity:1;transform:scale(1)}
 body.light{background:#fff;color:#000}
 body.light .card,body.light .nav,body.light .commentSend,body.light .chatHead{background:#fff;border-color:#dbdbdb}
 body.light input,body.light textarea,body.light select{background:#efefef;color:#000}
 body.light .sendRow input{background:transparent}
 body.light .them{background:#efefef;color:#000}
 body.light .nav svg,body.light .iconBtn svg{stroke:#000}
+body.light.inReels{background:#000;color:#fff}
 </style>
 </head>
 <body>
@@ -226,6 +244,17 @@ onblur="document.body.classList.remove('typing')">
 <div id="exploreResults"></div>
 <div id="suggested"></div>
 <div id="exploreGrid" class="grid"></div>
+</section>
+
+<section id="reelsPage" style="display:none">
+<div class="reelsTop">
+<b>Reels</b>
+<span>
+<label>📷<input type="file" accept="video/*" capture="environment" style="display:none" onchange="addReel(this)"></label>
+<label>＋<input type="file" accept="video/*" style="display:none" onchange="addReel(this)"></label>
+</span>
+</div>
+<div id="reelsList"></div>
 </section>
 
 <section id="createPost" style="display:none">
@@ -440,7 +469,7 @@ onkeydown="if(event.key=='Enter')sendMsg()">
 <button type="button" class="white" onclick="toggleSettings()">Edit profile</button>
 <button type="button" class="white" onclick="shareProfile(user.id)">Share profile</button>
 </div>
-<h2>▦ &nbsp; 🔖</h2>
+<h2>▦ &nbsp; 🎬 &nbsp; 🔖</h2>
 <div id="myPosts" class="grid"></div>
 <h2>المحفوظة</h2>
 <div id="savedPosts" class="grid"></div>
@@ -475,8 +504,8 @@ onkeydown="if(event.key=='Enter')sendCommentPage()">
 <button type="button" onclick="show('explore',this);loadExplore()">
 <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>
 </button>
-<button type="button" onclick="show('createPost',this)">
-<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>
+<button type="button" onclick="show('reelsPage',this);loadReels()">
+<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="m10 8 6 4-6 4z"/></svg>
 </button>
 <button type="button" onclick="show('chat',this);loadPeople()">
 <svg viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>
@@ -500,11 +529,12 @@ let storyIndex=0,storyTimer=null;
 let prevPage="home",commentPostId="",commentsFrom="home";
 let lastMsgSig="",pressTimer=null,lastTap=0,recordStart=0;
 let swipeX=null,verifiedIds=new Set();
+let reelObserver=null,lastReelTap=0;
 
 function msg(t){
 $("msg").style.display="block";
 $("msg").textContent=t;
-setTimeout(()=>$("msg").style.display="none",2500);
+setTimeout(()=>$("msg").style.display="none",3000);
 }
 window.onerror=e=>msg("خطأ: "+e);
 function scrollChatBottom(){
@@ -600,15 +630,20 @@ let recentSearch=LS.get("recentSearch",[]);
 
 function show(id,btn){
 lastPage=id;
-["home","explore","createPost","chat","chatInfo","notifs",
-"followList","userPage","profilePage","postPage","commentsPage"]
+["home","explore","reelsPage","createPost","chat","chatInfo",
+"notifs","followList","userPage","profilePage",
+"postPage","commentsPage"]
 .forEach(x=>$(x).style.display=x==id?"block":"none");
 hideOptions();
 document.body.classList.remove("typing");
+document.body.classList.toggle("inReels",id=="reelsPage");
 if(id!="chat"&&id!="chatInfo")
 document.body.classList.remove("inChat");
 if(id=="chatInfo")
 document.body.classList.add("inChat");
+if(id!="reelsPage")
+document.querySelectorAll(".reel video")
+.forEach(v=>v.pause());
 window.scrollTo(0,0);
 }
 function historyBack(){show(viewing?"userPage":"profilePage")}
@@ -857,6 +892,9 @@ if(m){filter=m[1];text=text.slice(m[0].length)}
 return{text,filter};
 }
 function postImgs(p){
+if(p.type=="reel")
+return '<video class="post" src="'+p.image+
+'" controls playsinline loop></video>';
 if(!p.image)return "";
 const f=parsePost(p).filter;
 return p.image.split("|||").map(src=>
@@ -868,12 +906,155 @@ return p.image.split("|||").map(src=>
 }
 function gridImgs(posts){
 return posts.map(p=>{
+if(p.type=="reel")
+return '<video src="'+p.image+
+'#t=0.1" muted playsinline preload="metadata"'+
+' onclick="openPost(\''+p.id+'\')"></video>';
 if(p.image)return '<img src="'+
 p.image.split("|||")[0]+
 '" onclick="openPost(\''+p.id+'\')">';
 return '<div class="tile" onclick="openPost(\''+
 p.id+'\')">'+esc(parsePost(p).text)+'</div>';
 }).join("");
+}
+
+function videoDuration(file){
+return new Promise(res=>{
+const v=document.createElement("video");
+v.preload="metadata";
+v.onloadedmetadata=()=>{
+URL.revokeObjectURL(v.src);res(v.duration);
+};
+v.onerror=()=>res(0);
+v.src=URL.createObjectURL(file);
+});
+}
+async function addReel(input){
+const file=input.files[0];
+input.value="";
+if(!file)return;
+if(file.size>25*1024*1024)
+return msg("الفيديو تقيل، خاصو يكون قل من 25MB");
+const dur=await videoDuration(file);
+if(dur&&dur<4)
+return msg("الريل خاصو يكون على الأقل 5 ثواني");
+if(dur>16)
+return msg("الريل طويل، ختار فيديو فيه 15 ثانية ولا قل");
+const caption=prompt("كتب وصف الريل","")||"";
+msg("كيطلع الريل... صبر شوية ⏳");
+const ext=(file.name.split(".").pop()||"mp4")
+.toLowerCase().replace(/[^a-z0-9]/g,"")||"mp4";
+const path=user.id+"/"+Date.now()+"."+ext;
+const up=await sb.storage.from("reels")
+.upload(path,file,{contentType:file.type||"video/mp4"});
+if(up.error)return msg("خطأ في الرفع: "+up.error.message);
+const pub=sb.storage.from("reels").getPublicUrl(path);
+const r=await sb.from("posts").insert({
+user_id:user.id,type:"reel",
+text:caption,image:pub.data.publicUrl});
+if(r.error)return msg("خطأ: "+r.error.message);
+msg("تحط الريل 🎬");
+show("reelsPage");loadReels();loadProfile();
+}
+async function loadReels(){
+await loadVerified();
+const a=await sb.from("posts").select("*")
+.eq("type","reel")
+.order("created_at",{ascending:false});
+const pr=await sb.from("profiles").select("*");
+const lk=await sb.from("likes").select("*");
+const cm=await sb.from("comments").select("*");
+const rel=await relations();
+const reels=(a.data||[])
+.filter(p=>!blocked.includes(p.user_id));
+$("reelsList").innerHTML=reels.map(p=>{
+const u=(pr.data||[]).find(x=>x.id==p.user_id)||{};
+const likes=(lk.data||[]).filter(x=>x.post_id==p.id);
+const mine=likes.some(x=>x.user_id==user.id);
+const cs=(cm.data||[]).filter(x=>x.post_id==p.id);
+return '<div class="reel">'+
+'<video src="'+p.image+'" loop playsinline muted '+
+'preload="metadata" onclick="tapReel(this,\''+p.id+'\')"></video>'+
+'<div class="reelHeart">🤍</div>'+
+'<div class="reelInfo">'+
+'<div class="row clickable" onclick="openProfile(\''+p.user_id+'\')">'+
+'<img class="avatar" src="'+(u.avatar||AV)+'">'+
+'<b>'+esc(u.username||u.name||"مستخدم")+'</b>'+vBadge(p.user_id)+
+(p.user_id!=user.id&&!rel.following.includes(p.user_id)?
+'<button type="button" style="width:auto;padding:6px 12px" onclick="event.stopPropagation();followUser(\''+p.user_id+'\')">Follow</button>':"")+
+'</div>'+
+(p.text?'<div>'+esc(p.text)+'</div>':"")+
+'</div>'+
+'<div class="reelActions">'+
+'<div><button type="button" onclick="likeReel(this,\''+p.id+'\')">'+
+(mine?"❤️":"♡")+'</button><small>'+likes.length+'</small></div>'+
+'<div><button type="button" onclick="openComments(\''+p.id+'\')">💬</button>'+
+'<small>'+cs.length+'</small></div>'+
+'<div><button type="button" onclick="sharePost(\''+p.id+'\')">➤</button></div>'+
+'<div><button type="button" onclick="toggleSave(\''+p.id+'\')">'+
+(saved.includes(p.id)?"🔖":"🏷️")+'</button></div>'+
+(p.user_id==user.id?
+'<div><button type="button" onclick="deleteReel(\''+p.id+'\',\''+p.image+'\')">🗑️</button></div>':"")+
+'</div></div>';
+}).join("")||
+'<div class="reel" style="display:flex;align-items:center;justify-content:center;text-align:center;padding:30px">'+
+'<div><h2>ما كاين حتى ريل 🎬</h2>'+
+'<p>برك على ＋ لفوق وحط أول ريل من 5 حتى 15 ثانية</p></div></div>';
+if(reelObserver)reelObserver.disconnect();
+reelObserver=new IntersectionObserver(entries=>{
+entries.forEach(en=>{
+const v=en.target.querySelector("video");
+if(!v)return;
+if(en.isIntersecting&&en.intersectionRatio>.65)
+v.play().catch(()=>{});
+else v.pause();
+});
+},{root:$("reelsList"),threshold:[.65]});
+document.querySelectorAll(".reel")
+.forEach(r=>reelObserver.observe(r));
+}
+function tapReel(video,postId){
+const now=Date.now();
+if(now-lastReelTap<350){
+lastReelTap=0;
+const heart=video.parentElement.querySelector(".reelHeart");
+heart.classList.add("show");
+setTimeout(()=>heart.classList.remove("show"),650);
+likeReel(null,postId,true);
+}else{
+lastReelTap=now;
+setTimeout(()=>{
+if(lastReelTap&&Date.now()-lastReelTap>=340){
+video.muted=!video.muted;
+if(video.paused)video.play().catch(()=>{});
+msg(video.muted?"بلا صوت 🔇":"بالصوت 🔊");
+}
+},360);
+}
+}
+async function likeReel(btn,id,onlyAdd){
+const r=await sb.from("likes").select("*")
+.eq("post_id",id).eq("user_id",user.id);
+if(r.data&&r.data.length){
+if(onlyAdd)return;
+await sb.from("likes").delete()
+.eq("post_id",id).eq("user_id",user.id);
+}else{
+await sb.from("likes")
+.insert({post_id:id,user_id:user.id});
+}
+const top=$("reelsList").scrollTop;
+await loadReels();
+$("reelsList").scrollTop=top;
+}
+async function deleteReel(id,url){
+const r=await sb.from("posts").delete()
+.eq("id",id).eq("user_id",user.id);
+if(r.error)return msg("خطأ: "+r.error.message);
+const path=url.split("/reels/")[1];
+if(path)await sb.storage.from("reels")
+.remove([decodeURIComponent(path)]);
+msg("تمسح الريل ✅");loadReels();loadProfile();
 }
 
 async function addStory(){
@@ -1140,6 +1321,7 @@ function toggleSave(id){
 saved=saved.includes(id)?
 saved.filter(x=>x!=id):[...saved,id];
 LS.set("saved",saved);loadPosts();loadProfile();
+if(lastPage=="reelsPage")loadReels();
 }
 
 async function doubleLike(img,postId){
@@ -1228,11 +1410,12 @@ loadCommentsPage();loadPosts();
 }
 function backFromComments(){
 show(commentsFrom=="commentsPage"?"home":commentsFrom);
+if(commentsFrom=="reelsPage")loadReels();
 }
 
 async function loadExplore(){
 const a=await sb.from("posts").select("*")
-.in("type",["text","image"])
+.in("type",["text","image","reel"])
 .order("created_at",{ascending:false});
 $("exploreGrid").innerHTML=gridImgs(
 (a.data||[]).filter(p=>!blocked.includes(p.user_id)&&
@@ -1266,13 +1449,12 @@ LS.set("recentSearch",recentSearch);
 }
 if(q.startsWith("#")){
 const a=await sb.from("posts").select("*")
-.in("type",["text","image"])
+.in("type",["text","image","reel"])
 .order("created_at",{ascending:false});
 const found=(a.data||[]).filter(p=>
 (p.text||"").toLowerCase().includes(q));
 $("exploreResults").innerHTML=
-'<div class="grid">'+gridImgs(found)+'</div>'||
-"<p>ما لقينا حتى منشور</p>";
+'<div class="grid">'+gridImgs(found)+'</div>';
 return;
 }
 const people=await getPeople();
@@ -1382,7 +1564,8 @@ msg("تبدلات التصويرة ✅");loadPosts();loadStories();
 }
 async function loadProfile(){
 const a=await sb.from("posts").select("*")
-.eq("user_id",user.id).in("type",["text","image"])
+.eq("user_id",user.id)
+.in("type",["text","image","reel"])
 .order("created_at",{ascending:false});
 const rel=await relations();
 const visible=(a.data||[]).filter(p=>!archived.includes(p.id));
@@ -1423,7 +1606,7 @@ $("uLink").textContent=link?"🔗 "+link.text:"";
 $("uStatus").innerHTML=statusHTML(id);
 $("uAvatar").src=viewing.avatar||AV;
 const a=await sb.from("posts").select("*")
-.eq("user_id",id).in("type",["text","image"])
+.eq("user_id",id).in("type",["text","image","reel"])
 .order("created_at",{ascending:false});
 const f1=await sb.from("follows").select("*")
 .eq("following_id",id);
@@ -2060,7 +2243,8 @@ s.textContent="button{background:"+c+"}"+
 ".white{background:#363636;color:#fff}"+
 ".nav button{background:transparent}"+
 ".sendRow .ic{background:transparent}"+
-".sendRow .cam{background:#0095f6}";
+".sendRow .cam{background:#0095f6}"+
+".reelActions button{background:none}";
 }
 function setFont(v){
 document.body.style.fontSize=v+"px";LS.set("font",v);
