@@ -22,37 +22,41 @@ button:active{transform:scale(.97)}
 img.post{width:100%;border-radius:8px;margin:4px 0}
 .avatar{width:48px;height:48px;border-radius:50%;object-fit:cover}
 .row{display:flex;gap:10px;align-items:center}
+.chatHead{position:sticky;top:0;background:#000;z-index:40;padding:8px 2px;margin:-6px -6px 6px;border-bottom:1px solid #1c1c1c}
 .actions{display:flex;gap:8px}.actions button{flex:1}
 .nav{position:fixed;bottom:0;right:0;left:0;background:#000;border-top:1px solid #262626;display:flex;padding:6px;z-index:20}
 .nav button{background:#000;color:#fff;margin:0;padding:6px 2px;font-size:22px}
 .nav svg,.iconBtn svg{width:27px;height:27px;fill:none;stroke:#fff;stroke-width:2}
 .badge{background:#ed4956;color:#fff;border-radius:50%;padding:1px 6px;font-size:11px;vertical-align:top}
+.verified{color:#0095f6;font-size:15px}
 h2{font-size:20px}
 .person{display:flex;gap:10px;align-items:center;padding:10px 4px}
 .person .info{flex:1;min-width:0}
 .person button{width:auto;padding:8px 14px}
 .lastMsg{color:#a8a8a8;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .time{font-size:12px;color:#a8a8a8}
+#talkBox,#chatInfo{direction:ltr;text-align:left}
 #talkBox{border-radius:16px;padding:6px;background-size:cover;background-position:center;min-height:70vh}
-#msgs{display:flex;flex-direction:column;gap:8px;min-height:200px;margin:10px 0}
-.bubble{max-width:78%;padding:9px 14px;border-radius:22px;line-height:1.5;word-break:break-word;-webkit-touch-callout:none;user-select:none}
+#msgs{display:flex;flex-direction:column;gap:14px;min-height:200px;margin:10px 0}
+.bubble{position:relative;max-width:75%;padding:9px 14px;border-radius:22px;line-height:1.5;word-break:break-word;-webkit-touch-callout:none;user-select:none}
 .bubble img{max-width:100%;border-radius:18px;display:block}
-.imgBubble{padding:0;background:transparent!important;max-width:65%}
+.imgBubble{padding:0;background:transparent!important;max-width:62%}
 .emojiBubble{padding:0;background:transparent!important;font-size:52px;line-height:1.1}
-.me{align-self:flex-start;background:#3797f0;color:#fff}
-.them{align-self:flex-end;background:#262626;color:#fff}
-.meta{font-size:11px;opacity:.75;margin-top:3px}
-.seen{align-self:flex-start;font-size:12px;color:#a8a8a8;margin-top:-4px}
-.replyBox{background:rgba(0,0,0,.25);border-right:3px solid #fff;padding:5px 8px;border-radius:8px;font-size:13px;margin-bottom:5px}
+.me{align-self:flex-end;background:#3797f0;color:#fff}
+.them{align-self:flex-start;background:#262626;color:#fff}
+.reactionBadge{position:absolute;bottom:-13px;left:8px;background:#262626;border:2px solid #000;border-radius:20px;padding:1px 7px;font-size:14px;z-index:2}
+.me .reactionBadge{left:auto;right:8px}
+.seen{align-self:flex-end;font-size:12px;color:#a8a8a8;margin-top:-8px}
+.replyBox{background:rgba(0,0,0,.25);border-left:3px solid #fff;padding:5px 8px;border-radius:8px;font-size:13px;margin-bottom:5px}
 .msgBtns{display:none;gap:4px;margin-top:4px}
 .bubble.showBtns .msgBtns{display:flex}
 .msgBtns button{width:auto;padding:1px 7px;margin:0;font-size:13px;background:rgba(0,0,0,.35)}
-.audioBox{display:flex;align-items:center;gap:10px;min-width:190px}
-.audioBox button{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.25);padding:0;margin:0}
-.audioBox .wave{flex:1;letter-spacing:2px;opacity:.85}
+.audioBox{display:flex;align-items:center;gap:8px;width:170px;max-width:100%}
+.audioBox button{width:34px;height:34px;min-width:34px;border-radius:50%;background:rgba(255,255,255,.25);padding:0;margin:0}
+.audioBox .wave{flex:1;letter-spacing:1px;opacity:.85;font-size:13px;white-space:nowrap;overflow:hidden}
 .audioBox audio{display:none}
 .sendRow{display:flex;gap:2px;align-items:center;position:sticky;bottom:6px;background:#262626;border-radius:30px;padding:4px 6px;z-index:15}
-.sendRow input{flex:1;border:0;background:transparent;margin:0;padding:10px 6px;min-width:0}
+.sendRow input{flex:1;border:0;background:transparent;margin:0;padding:10px 6px;min-width:0;text-align:left}
 .sendRow input:focus{outline:none}
 .sendRow .ic{width:38px;height:38px;min-width:38px;border-radius:50%;background:transparent;padding:0;margin:0;font-size:21px;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .sendRow .cam{background:#0095f6}
@@ -68,11 +72,16 @@ h2{font-size:20px}
 .notif{display:flex;gap:10px;align-items:center;padding:10px 2px}
 .notif .info{flex:1}
 .clickable{cursor:pointer}
-#stories{display:flex;gap:14px;overflow-x:auto;padding:6px 2px}
-.story{text-align:center;min-width:68px;cursor:pointer}
+#stories,#notesRow,#highlights,#uHighlights{display:flex;gap:14px;overflow-x:auto;padding:6px 2px}
+.story{text-align:center;min-width:68px;cursor:pointer;position:relative}
 .story img{width:62px;height:62px;border-radius:50%;object-fit:cover;border:3px solid #d62976;padding:2px}
+.story.cf img{border-color:#00a884}
 .story small{display:block;font-size:12px;margin-top:3px}
+.noteBubble{background:#262626;border-radius:16px;padding:6px 9px;font-size:12px;max-width:82px;margin:0 auto 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .plus{width:62px;height:62px;border-radius:50%;background:#262626;color:#fff;font-size:30px;display:flex;align-items:center;justify-content:center;margin:auto}
+.highlight{text-align:center;min-width:68px;cursor:pointer}
+.highlight img{width:62px;height:62px;border-radius:50%;object-fit:cover;border:2px solid #555;padding:2px}
+.highlight small{display:block;font-size:12px;margin-top:3px}
 .online{color:#00a884;font-weight:bold;font-size:13px}
 .offline{color:#a8a8a8;font-size:13px}
 #typing{color:#a8a8a8;font-size:13px;min-height:20px}
@@ -99,6 +108,8 @@ canvas#drawCanvas{width:100%;border-radius:12px;touch-action:none;background:#ff
 #storyFull{position:fixed;inset:0;background:#000;z-index:99;display:none;flex-direction:column}
 #storyFull img.main{flex:1;width:100%;object-fit:contain;min-height:0}
 #storyTextFull{flex:1;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:bold;text-align:center;padding:25px}
+#storyPoll{padding:0 18px}
+#storyPoll button{background:#fff;color:#000}
 .storyTop{padding:12px}
 .progressBox{height:3px;background:rgba(255,255,255,.35);border-radius:5px;overflow:hidden;margin-bottom:12px}
 #storyProgress{height:100%;width:0;background:#fff}
@@ -119,8 +130,9 @@ canvas#drawCanvas{width:100%;border-radius:12px;touch-action:none;background:#ff
 .commentSend{display:flex;gap:8px;align-items:center;position:sticky;bottom:0;background:#000;padding:6px 0}
 .commentSend input{flex:1;border-radius:30px}
 .commentSend button{width:70px;border-radius:30px}
+.chip{display:inline-block;background:#262626;border-radius:20px;padding:7px 13px;margin:3px;cursor:pointer}
 body.light{background:#fff;color:#000}
-body.light .card,body.light .nav,body.light .commentSend{background:#fff;border-color:#dbdbdb}
+body.light .card,body.light .nav,body.light .commentSend,body.light .chatHead{background:#fff;border-color:#dbdbdb}
 body.light input,body.light textarea,body.light select{background:#efefef;color:#000}
 body.light .sendRow input{background:transparent}
 body.light .them{background:#efefef;color:#000}
@@ -142,6 +154,7 @@ body.light .nav svg,body.light .iconBtn svg{stroke:#000}
 <div class="tapZone" style="left:0" onclick="prevStory()"></div>
 <img class="main" id="storyMainImg">
 <div id="storyTextFull"></div>
+<div id="storyPoll"></div>
 <div class="storyBottom" id="storyReplyBox">
 <input id="storyReply" placeholder="رد على الستوري..."
 onfocus="document.body.classList.add('typing')"
@@ -195,6 +208,12 @@ onblur="document.body.classList.remove('typing')">
 <h2>ستوري جديدة</h2>
 <input type="file" id="storyImg" accept="image/*">
 <input id="storyText" placeholder="كتب شي حاجة...">
+<input id="storyPollQ" placeholder="سؤال التصويت (اختياري)">
+<label class="checkRow">
+<input type="checkbox" id="storyCF">
+💚 غير Close friends
+</label>
+<button type="button" class="white" onclick="editCloseFriends()">عدل Close friends</button>
 <button type="button" onclick="addStory()">حط ستوري 12 ساعة</button>
 <button type="button" class="white" onclick="toggleStory(false)">إلغاء</button>
 </div>
@@ -203,14 +222,24 @@ onblur="document.body.classList.remove('typing')">
 
 <section id="explore" style="display:none">
 <input id="exploreSearch" placeholder="🔍 Search" oninput="searchExplore(this.value)">
+<div id="recentSearch"></div>
 <div id="exploreResults"></div>
+<div id="suggested"></div>
 <div id="exploreGrid" class="grid"></div>
 </section>
 
 <section id="createPost" style="display:none">
 <div class="card">
 <h2>منشور جديد 📸</h2>
-<textarea id="postText" placeholder="أش بان ليك؟"></textarea>
+<textarea id="postText" placeholder="أش بان ليك؟ #هاشتاغ @صاحبك"></textarea>
+<input id="postLocation" placeholder="📍 البلاصة (اختياري)">
+<select id="postFilter">
+<option value="">بلا فلتر</option>
+<option value="sepia(.7)">دافئ</option>
+<option value="grayscale(1)">كحل وبيض</option>
+<option value="saturate(1.8)">ألوان قوية</option>
+<option value="contrast(1.3) brightness(1.1)">واضح</option>
+</select>
 <input type="file" id="postImg" accept="image/*" multiple>
 <button type="button" class="white" onclick="openDraw()">✏️ كتب / رسم على التصويرة</button>
 <div id="drawBox" style="display:none">
@@ -231,6 +260,7 @@ onblur="document.body.classList.remove('typing')">
 <h2 id="chatMyUser"></h2>
 <button type="button" class="iconBtn" onclick="toggleGroupBox()">✎</button>
 </div>
+<div id="notesRow"></div>
 <input placeholder="🔍 Search" oninput="loadPeople(this.value)">
 <div id="groupBox" style="display:none">
 <input id="groupTitle" placeholder="سمية الجروب">
@@ -242,11 +272,11 @@ onblur="document.body.classList.remove('typing')">
 </div>
 
 <div id="talkBox" style="display:none">
-<div class="row">
+<div class="row chatHead">
 <button type="button" class="iconBtn" onclick="backToPeople()">‹</button>
 <img id="talkAvatar" class="avatar clickable" onclick="openChatInfo()">
 <div class="clickable" style="flex:1" onclick="openChatInfo()">
-<b id="talkName"></b><br><small id="talkStatus"></small>
+<b id="talkName"></b> ›<br><small id="talkStatus"></small>
 </div>
 <button type="button" class="iconBtn" onclick="msg('المكالمات من بعد 📞')">
 <svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-3 2a13 13 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>
@@ -255,7 +285,7 @@ onblur="document.body.classList.remove('typing')">
 <svg viewBox="0 0 24 24"><rect x="3" y="7" width="12" height="10" rx="2"/><path d="m15 10 6-3v10l-6-3"/></svg>
 </button>
 </div>
-<input id="msgSearch" placeholder="🔍 قلب في الميساجات" style="display:none" oninput="lastMsgSig='';loadMsgs()">
+<input id="msgSearch" placeholder="🔍 Search messages" style="display:none" oninput="lastMsgSig='';loadMsgs()">
 <div id="typing"></div>
 <div id="msgs"></div>
 <div id="replyBar"><span id="replyText"></span>
@@ -295,16 +325,16 @@ onkeydown="if(event.key=='Enter')sendMsg()">
 <div onclick="showOptions()"><span>⋯</span><small>Options</small></div>
 </div>
 <div class="menuRow" onclick="chatColor()"><span>🎨 Theme</span><span>›</span></div>
-<label class="menuRow"><span>🖼️ خلفية المحادثة</span><span>›</span>
+<label class="menuRow"><span>🖼️ Chat background</span><span>›</span>
 <input type="file" accept="image/*" style="display:none" onchange="setChatBg(this)">
 </label>
-<div class="menuRow" onclick="removeChatBg()"><span>🧹 حيد الخلفية</span><span>›</span></div>
+<div class="menuRow" onclick="removeChatBg()"><span>🧹 Remove background</span><span>›</span></div>
 <div class="menuRow" onclick="setNickname()"><span>✏️ Nickname</span><span>›</span></div>
-<div class="menuRow" onclick="toggleDisappearing()"><span>⏰ Disappearing messages</span><span id="disappearState">Off ›</span></div>
+<div class="menuRow" onclick="toggleDisappearing()"><span>⏰ Vanish mode</span><span id="disappearState">Off ›</span></div>
 <div class="menuRow" onclick="togglePin(talkWith.id)"><span>📌 Pin chat</span><span>›</span></div>
-<div class="menuRow" onclick="hideConvo()"><span>🗑️ مسح المحادثة من عندي</span><span>›</span></div>
+<div class="menuRow" onclick="hideConvo()"><span>🗑️ Delete chat for me</span><span>›</span></div>
 <div class="menuRow" onclick="show('chat');toggleGroupBox()"><span>👥 Create group chat</span><span>›</span></div>
-<h2>التصاور اللي تصيفطو</h2>
+<h2>Shared media</h2>
 <div id="sharedMedia" class="grid"></div>
 </section>
 
@@ -336,7 +366,9 @@ onkeydown="if(event.key=='Enter')sendMsg()">
 </div>
 <b id="uName"></b>
 <p id="uBio"></p>
+<p id="uLink"></p>
 <p id="uStatus"></p>
+<div id="uHighlights"></div>
 <div class="actions">
 <button type="button" id="uFollowBtn" onclick="followUser(viewing.id)">Follow</button>
 <button type="button" class="white" id="uMsgBtn" onclick="chatWith(viewing.id)">Message</button>
@@ -362,8 +394,15 @@ onkeydown="if(event.key=='Enter')sendMsg()">
 <input id="editName" placeholder="الاسم">
 <input id="editUser" placeholder="@ اسم المستخدم">
 <textarea id="editBio" placeholder="Bio"></textarea>
+<input id="editLink" placeholder="🔗 رابط البروفايل">
 <button type="button" onclick="saveProfile()">حفظ الاسم ✅</button>
-<button type="button" class="white" onclick="saveBio()">حفظ البيو ✅</button>
+<button type="button" class="white" onclick="saveBio()">حفظ البيو والرابط ✅</button>
+<button type="button" class="white" onclick="toggleVerified()">☑️ Verified</button>
+<button type="button" class="white" onclick="addHighlight()">⭐ زيد Highlight من آخر ستوري</button>
+<button type="button" class="white" onclick="toggleArchiveView()">🗄️ Archive</button>
+<div id="archiveBox" style="display:none">
+<div id="archivePosts" class="grid"></div>
+</div>
 <button type="button" class="white" onclick="toggleLight()">☀️ / 🌙 الوضع</button>
 <select id="themeSel" onchange="setTheme(this.value)">
 <option value="#0095f6">💙 أزرق إنستغرام</option>
@@ -395,6 +434,8 @@ onkeydown="if(event.key=='Enter')sendMsg()">
 </div>
 <b id="myName"></b>
 <p id="myBio"></p>
+<p id="myLink"></p>
+<div id="highlights"></div>
 <div class="actions">
 <button type="button" class="white" onclick="toggleSettings()">Edit profile</button>
 <button type="button" class="white" onclick="shareProfile(user.id)">Share profile</button>
@@ -457,7 +498,8 @@ let recorder=null,audioChunks=[],myGroups=[],editedPostImg="";
 let authMode="login",lastPage="home",followRows=[];
 let storyIndex=0,storyTimer=null;
 let prevPage="home",commentPostId="",commentsFrom="home";
-let lastMsgSig="",pressTimer=null,lastTap=0;
+let lastMsgSig="",pressTimer=null,lastTap=0,recordStart=0;
+let swipeX=null,verifiedIds=new Set();
 
 function msg(t){
 $("msg").style.display="block";
@@ -477,6 +519,13 @@ if(navigator.vibrate)navigator.vibrate(30);
 },450);
 }
 function pressEnd(){clearTimeout(pressTimer)}
+function swipeStart(e){swipeX=e.touches[0].clientX}
+function swipeEnd(e,text){
+if(swipeX===null)return;
+const dx=e.changedTouches[0].clientX-swipeX;
+swipeX=null;
+if(dx>65)setReply(text);
+}
 function tapPost(img,postId){
 const now=Date.now();
 if(now-lastTap<350){lastTap=0;doubleLike(img,postId)}
@@ -494,13 +543,15 @@ String(s%60).padStart(2,"0");
 }
 function audioMeta(a){
 const label=a.parentElement.querySelector(".dur");
+if(label.dataset.fixed)return;
 if(a.duration===Infinity){
 a.currentTime=1e10;
 a.ontimeupdate=()=>{
 a.ontimeupdate=null;a.currentTime=0;
 label.textContent=fmtDur(a.duration);
 };
-}else label.textContent=fmtDur(a.duration);
+}else if(a.duration)
+label.textContent=fmtDur(a.duration);
 }
 function toggleAudio(btn){
 const a=btn.parentElement.querySelector("audio");
@@ -511,6 +562,10 @@ x.parentElement.querySelector("button").textContent="▶"}
 if(a.paused){a.play();btn.textContent="⏸"}
 else{a.pause();btn.textContent="▶"}
 a.onended=()=>btn.textContent="▶";
+}
+function vBadge(id){
+return verifiedIds.has(id)?
+' <span class="verified">☑</span>':"";
 }
 
 try{
@@ -539,6 +594,9 @@ let chatColors=LS.get("chatColors",{});
 let chatBgs=LS.get("chatBgs",{});
 let nicknames=LS.get("nicknames",{});
 let disappearing=LS.get("disappearing",[]);
+let archived=LS.get("archived",[]);
+let closeFriends=LS.get("closeFriends",[]);
+let recentSearch=LS.get("recentSearch",[]);
 
 function show(id,btn){
 lastPage=id;
@@ -634,7 +692,12 @@ await sb.auth.signOut();location.reload();
 function statusHTML(id){
 return onlineIds.has(id)?
 '<span class="online">Active now</span>':
-'<span class="offline">ماشي متصل</span>';
+'<span class="offline">Active recently</span>';
+}
+async function loadVerified(){
+const r=await sb.from("posts").select("user_id")
+.eq("type","verified");
+verifiedIds=new Set((r.data||[]).map(p=>p.user_id));
 }
 async function start(){
 $("auth").style.display="none";
@@ -657,6 +720,7 @@ $("chatMyUser").textContent=profile.username||"";
 $("editName").value=profile.name||"";
 $("editUser").value=profile.username||"";
 $("myAvatar").src=profile.avatar||AV;
+await loadVerified();
 startPresence();
 loadStories();loadPosts();loadProfile();
 loadPeople();loadExplore();updateUnread(true);
@@ -746,10 +810,26 @@ await sb.from("follows")
 .insert({follower_id:user.id,following_id:id});
 msg("وليتي متبعو ✅");
 }
-loadPosts();loadPeople();
+loadPosts();loadPeople();loadExplore();
 if(viewing&&viewing.id==id)openProfile(id);
 if($("followList").style.display!="none")
 renderFollowList();
+}
+async function editCloseFriends(){
+const people=await getPeople();
+const rel=await relations();
+const mutual=people.filter(p=>rel.mutual.includes(p.id));
+if(!mutual.length)return msg("ما عندك حتى متبادل");
+const list=mutual.map((p,i)=>
+(i+1)+". "+(p.username||p.name)+
+(closeFriends.includes(p.id)?" 💚":"")).join("\n");
+const n=prompt("ختار رقم باش تزيد/تحيد:\n"+list);
+const p=mutual[Number(n)-1];
+if(!p)return;
+closeFriends=closeFriends.includes(p.id)?
+closeFriends.filter(x=>x!=p.id):[...closeFriends,p.id];
+LS.set("closeFriends",closeFriends);
+msg("تبدلات Close friends 💚");
 }
 
 function compress(file){
@@ -770,12 +850,20 @@ else res(d);
 img.src=URL.createObjectURL(file);
 });
 }
+function parsePost(p){
+let text=p.text||"",filter="";
+const m=text.match(/^\[filter:([^\]]+)\]/);
+if(m){filter=m[1];text=text.slice(m[0].length)}
+return{text,filter};
+}
 function postImgs(p){
 if(!p.image)return "";
+const f=parsePost(p).filter;
 return p.image.split("|||").map(src=>
 '<div class="postWrap">'+
-'<img class="post" src="'+src+
-'" onclick="tapPost(this,\''+p.id+'\')">'+
+'<img class="post" src="'+src+'"'+
+(f?' style="filter:'+esc(f)+'"':"")+
+' onclick="tapPost(this,\''+p.id+'\')">'+
 '<div class="heartPop">🤍</div></div>').join("");
 }
 function gridImgs(posts){
@@ -784,7 +872,7 @@ if(p.image)return '<img src="'+
 p.image.split("|||")[0]+
 '" onclick="openPost(\''+p.id+'\')">';
 return '<div class="tile" onclick="openPost(\''+
-p.id+'\')">'+esc(p.text)+'</div>';
+p.id+'\')">'+esc(parsePost(p).text)+'</div>';
 }).join("");
 }
 
@@ -792,14 +880,30 @@ async function addStory(){
 let img="";
 if($("storyImg").files[0])
 img=await compress($("storyImg").files[0]);
-if(!img&&!$("storyText").value.trim())
+if(!img&&!$("storyText").value.trim()&&
+!$("storyPollQ").value.trim())
 return msg("ختار تصويرة ولا كتب شي حاجة");
+if($("storyCF").checked&&!closeFriends.length)
+return msg("زيد Close friends اللول 💚");
+let text=$("storyText").value;
+if($("storyPollQ").value.trim())
+text+="\n[POLL]"+$("storyPollQ").value.trim();
+if($("storyCF").checked)
+text+="\n[CF]"+closeFriends.join(",");
 const r=await sb.from("posts").insert({
-user_id:user.id,type:"story",
-text:$("storyText").value,image:img});
+user_id:user.id,type:"story",text,image:img});
 if(r.error)return msg("خطأ: "+r.error.message);
 $("storyImg").value="";$("storyText").value="";
+$("storyPollQ").value="";$("storyCF").checked=false;
 toggleStory(false);msg("تحطات الستوري ✅");loadStories();
+}
+function storyParts(s){
+let text=s.text||"",poll="",cf=null;
+const pm=text.match(/\[POLL\]([^\n]*)/);
+if(pm){poll=pm[1];text=text.replace(pm[0],"")}
+const cm=text.match(/\[CF\]([^\n]*)/);
+if(cm){cf=cm[1].split(",");text=text.replace(cm[0],"")}
+return{text:text.trim(),poll,cf};
 }
 async function loadStories(){
 const since=new Date(Date.now()-12*3600*1000).toISOString();
@@ -807,13 +911,18 @@ const a=await sb.from("posts").select("*")
 .eq("type","story").gte("created_at",since)
 .order("created_at",{ascending:false});
 const b=await sb.from("profiles").select("*");
-window._stories=(a.data||[])
-.filter(s=>!blocked.includes(s.user_id));
+window._stories=(a.data||[]).filter(s=>{
+if(blocked.includes(s.user_id))return false;
+const cf=storyParts(s).cf;
+return !cf||s.user_id==user.id||cf.includes(user.id);
+});
 let html='<div class="story" onclick="toggleStory(true)">'+
 '<div class="plus">+</div><small>Your story</small></div>';
 html+=window._stories.map((s,i)=>{
 const u=(b.data||[]).find(x=>x.id==s.user_id)||{};
-return '<div class="story" onclick="viewStory('+i+')">'+
+const cf=storyParts(s).cf;
+return '<div class="story'+(cf?" cf":"")+
+'" onclick="viewStory('+i+')">'+
 '<img src="'+(u.avatar||AV)+'"><small>'+
 esc(u.username||u.name||"مستخدم")+'</small></div>';
 }).join("");
@@ -826,14 +935,20 @@ $("storyFull").style.display="flex";
 const r=await sb.from("profiles").select("*")
 .eq("id",s.user_id).single();
 const u=r.data||{};
+const parts=storyParts(s);
 $("storyAvatar").src=u.avatar||AV;
 $("storyName").textContent=u.username||u.name||"مستخدم";
 $("storyTime").textContent=fmtTime(s.created_at);
 $("storyMainImg").style.display=s.image?"block":"none";
 if(s.image)$("storyMainImg").src=s.image;
-$("storyTextFull").textContent=s.text||"";
-$("storyTextFull").style.display=s.text?"flex":"none";
+$("storyTextFull").textContent=parts.text;
+$("storyTextFull").style.display=parts.text?"flex":"none";
 $("storyTextFull").style.flex=s.image?"0":"1";
+$("storyPoll").innerHTML=parts.poll?
+'<p style="text-align:center"><b>'+esc(parts.poll)+'</b></p>'+
+'<div class="actions">'+
+'<button type="button" onclick="votePoll(\'نعم ✅\')">نعم ✅</button>'+
+'<button type="button" onclick="votePoll(\'لا ❌\')">لا ❌</button></div>':"";
 $("storyReplyBox").style.display=
 s.user_id==user.id?"none":"flex";
 clearInterval(storyTimer);
@@ -842,6 +957,14 @@ storyTimer=setInterval(()=>{
 w+=2;$("storyProgress").style.width=w+"%";
 if(w>=100)nextStory();
 },100);
+}
+async function votePoll(answer){
+const s=window._stories[storyIndex];if(!s)return;
+if(s.user_id!=user.id)
+await sb.from("messages").insert({
+sender_id:user.id,receiver_id:s.user_id,
+text:"🗳️ صوت في الستوري: "+answer,kind:"text"});
+msg("تصيفط التصويت ✅");
 }
 function closeStory(){
 clearInterval(storyTimer);
@@ -914,15 +1037,22 @@ for(const f of [...$("postImg").files].slice(0,4))
 arr.push(await compress(f));
 img=arr.join("|||");
 }
+let text=$("postText").value;
+if($("postLocation").value.trim())
+text+="\n📍 "+$("postLocation").value.trim();
+if($("postFilter").value)
+text="[filter:"+$("postFilter").value+"]"+text;
 const r=await sb.from("posts").insert({
 user_id:user.id,type:img?"image":"text",
-text:$("postText").value,image:img});
+text,image:img});
 if(r.error)return msg("خطأ: "+r.error.message);
 $("postText").value="";$("postImg").value="";
+$("postLocation").value="";$("postFilter").value="";
 editedPostImg="";show("home");
 msg("تحط المنشور ✅");loadPosts();loadProfile();loadExplore();
 }
 async function loadPosts(){
+await loadVerified();
 const a=await sb.from("posts").select("*")
 .in("type",["text","image"])
 .order("created_at",{ascending:false});
@@ -931,15 +1061,17 @@ const lk=await sb.from("likes").select("*");
 const cm=await sb.from("comments").select("*").order("created_at");
 const rel=await relations();
 $("feed").innerHTML=(a.data||[])
-.filter(p=>!blocked.includes(p.user_id)).map(p=>{
+.filter(p=>!blocked.includes(p.user_id)&&
+!archived.includes(p.id)).map(p=>{
 const u=(pr.data||[]).find(x=>x.id==p.user_id)||{};
 const likes=(lk.data||[]).filter(x=>x.post_id==p.id);
 const mine=likes.some(x=>x.user_id==user.id);
 const cs=(cm.data||[]).filter(x=>x.post_id==p.id);
+const text=parsePost(p).text;
 let h='<div class="card">';
 h+='<div class="row clickable" onclick="openProfile(\''+p.user_id+'\')">';
 h+='<img class="avatar" src="'+(u.avatar||AV)+'">';
-h+='<div style="flex:1"><b>'+esc(u.username||u.name||"مستخدم")+'</b></div></div>';
+h+='<div style="flex:1"><b>'+esc(u.username||u.name||"مستخدم")+'</b>'+vBadge(p.user_id)+'</div></div>';
 h+=postImgs(p);
 h+='<div class="tools">';
 h+='<button type="button" class="white" onclick="likePost(\''+p.id+'\')">'+(mine?"❤️":"♡")+" "+likes.length+'</button>';
@@ -950,13 +1082,24 @@ if(p.user_id!=user.id)
 h+='<button type="button" onclick="followUser(\''+p.user_id+'\')">'+
 (rel.following.includes(p.user_id)?"Following":"Follow")+'</button>';
 h+='</div>';
-if(p.text)h+='<p><b>'+esc(u.username||"")+'</b> '+esc(p.text)+'</p>';
+if(text)h+='<p><b>'+esc(u.username||"")+'</b> '+esc(text)+'</p>';
 if(cs.length)
 h+='<p style="color:#a8a8a8" class="clickable" onclick="openComments(\''+p.id+'\')">View all '+cs.length+' comments</p>';
-if(p.user_id==user.id)
+if(p.user_id==user.id){
+h+='<div class="actions">';
+h+='<button type="button" class="white" onclick="archivePost(\''+p.id+'\')">🗄️ Archive</button>';
 h+='<button type="button" class="danger" onclick="deletePost(\''+p.id+'\')">🗑️ مسح</button>';
+h+='</div>';
+}
 return h+'</div>';
 }).join("")||"<div class='card'>ما كاين حتى منشور</div>";
+}
+function archivePost(id){
+archived=archived.includes(id)?
+archived.filter(x=>x!=id):[...archived,id];
+LS.set("archived",archived);
+msg(archived.includes(id)?"تأرشف 🗄️":"رجع من Archive");
+loadPosts();loadProfile();
 }
 async function likePost(id){
 const r=await sb.from("likes").select("*")
@@ -1023,10 +1166,11 @@ const owner=u.data||{};
 const lk=await sb.from("likes").select("*").eq("post_id",id);
 const cm=await sb.from("comments").select("*").eq("post_id",id);
 const mine=(lk.data||[]).some(x=>x.user_id==user.id);
+const text=parsePost(p).text;
 let h='<div class="card">';
 h+='<div class="row clickable" onclick="openProfile(\''+p.user_id+'\')">';
 h+='<img class="avatar" src="'+(owner.avatar||AV)+'">';
-h+='<b>'+esc(owner.username||owner.name||"مستخدم")+'</b></div>';
+h+='<b>'+esc(owner.username||owner.name||"مستخدم")+'</b>'+vBadge(p.user_id)+'</div>';
 h+=postImgs(p);
 h+='<div class="tools">';
 h+='<button type="button" class="white" onclick="likePost(\''+p.id+'\');setTimeout(()=>openPost(\''+p.id+'\'),500)">'+(mine?"❤️":"♡")+" "+(lk.data||[]).length+'</button>';
@@ -1034,7 +1178,7 @@ h+='<button type="button" class="white" onclick="openComments(\''+p.id+'\')">�
 h+='<button type="button" class="white" onclick="sharePost(\''+p.id+'\')">➤</button>';
 h+='<button type="button" class="white" onclick="toggleSave(\''+p.id+'\')">'+(saved.includes(p.id)?"🔖":"🏷️")+'</button>';
 h+='</div>';
-if(p.text)h+='<p><b>'+esc(owner.username||"")+'</b> '+esc(p.text)+'</p>';
+if(text)h+='<p><b>'+esc(owner.username||"")+'</b> '+esc(text)+'</p>';
 h+='</div>';
 $("singlePost").innerHTML=h;
 }
@@ -1054,15 +1198,21 @@ const u=(pr.data||[]).find(x=>x.id==c.user_id)||{};
 return '<div class="commentRow">'+
 '<img class="avatar clickable" src="'+(u.avatar||AV)+
 '" onclick="openProfile(\''+c.user_id+'\')">'+
-'<div><b>'+esc(u.username||u.name||"مستخدم")+'</b> '+
+'<div><b>'+esc(u.username||u.name||"مستخدم")+'</b>'+vBadge(c.user_id)+' '+
 esc(c.text)+'<br><small style="color:#a8a8a8">'+
-fmtTime(c.created_at)+'</small></div>'+
+fmtTime(c.created_at)+' · </small>'+
+'<small class="clickable" onclick="replyComment(\''+
+esc(u.username||"")+'\')">Reply</small></div>'+
 '<button type="button" class="white" style="width:auto" onclick="likeComment(\''+c.id+'\');loadCommentsPage()">'+
 (commentLikes[c.id]?"❤️":"♡")+'</button>'+
 (c.user_id==user.id?
 '<button type="button" class="danger" style="width:auto" onclick="deleteCommentPage(\''+c.id+'\')">🗑️</button>':"")+
 '</div>';
 }).join("")||"<p>حتى تعليق، كون نتا اللول 💬</p>";
+}
+function replyComment(username){
+$("commentInput").value="@"+username+" ";
+$("commentInput").focus();
 }
 async function sendCommentPage(){
 const t=$("commentInput").value.trim();
@@ -1085,18 +1235,52 @@ const a=await sb.from("posts").select("*")
 .in("type",["text","image"])
 .order("created_at",{ascending:false});
 $("exploreGrid").innerHTML=gridImgs(
-(a.data||[]).filter(p=>!blocked.includes(p.user_id)));
-}
-async function searchExplore(q){
-q=(q||"").trim().toLowerCase().replace("@","");
-if(!q){$("exploreResults").innerHTML="";
-$("exploreGrid").style.display="grid";return}
-$("exploreGrid").style.display="none";
+(a.data||[]).filter(p=>!blocked.includes(p.user_id)&&
+!archived.includes(p.id)));
+$("recentSearch").innerHTML=recentSearch.length?
+"<p>Recent</p>"+recentSearch.map(q=>
+'<span class="chip" onclick="quickSearch(\''+
+esc(q)+'\')">'+esc(q)+'</span>').join(""):"";
 const people=await getPeople();
 const rel=await relations();
+const suggested=people.filter(p=>
+!rel.following.includes(p.id)).slice(0,5);
+$("suggested").innerHTML=suggested.length?
+"<h2>Suggested for you</h2>"+
+suggested.map(p=>personRow(p,rel)).join(""):"";
+}
+function quickSearch(q){
+$("exploreSearch").value=q;
+searchExplore(q);
+}
+async function searchExplore(q){
+q=(q||"").trim().toLowerCase();
+if(!q){$("exploreResults").innerHTML="";
+$("exploreGrid").style.display="grid";
+$("suggested").style.display="block";return}
+$("exploreGrid").style.display="none";
+$("suggested").style.display="none";
+if(q.length>2&&!recentSearch.includes(q)){
+recentSearch=[q,...recentSearch].slice(0,6);
+LS.set("recentSearch",recentSearch);
+}
+if(q.startsWith("#")){
+const a=await sb.from("posts").select("*")
+.in("type",["text","image"])
+.order("created_at",{ascending:false});
+const found=(a.data||[]).filter(p=>
+(p.text||"").toLowerCase().includes(q));
+$("exploreResults").innerHTML=
+'<div class="grid">'+gridImgs(found)+'</div>'||
+"<p>ما لقينا حتى منشور</p>";
+return;
+}
+const people=await getPeople();
+const rel=await relations();
+const clean=q.replace("@","");
 const found=people.filter(p=>
-(p.name||"").toLowerCase().includes(q)||
-(p.username||"").toLowerCase().includes(q));
+(p.name||"").toLowerCase().includes(clean)||
+(p.username||"").toLowerCase().includes(clean));
 $("exploreResults").innerHTML=found.map(p=>
 personRow(p,rel)).join("")||"<p>ما لقينا حتى واحد</p>";
 }
@@ -1106,7 +1290,7 @@ return '<div class="person">'+
 '<img class="avatar clickable" src="'+(p.avatar||AV)+
 '" onclick="openProfile(\''+p.id+'\')">'+
 '<div class="info clickable" onclick="openProfile(\''+p.id+'\')">'+
-'<b>'+esc(p.username||p.name||"مستخدم")+'</b><br>'+
+'<b>'+esc(p.username||p.name||"مستخدم")+'</b>'+vBadge(p.id)+'<br>'+
 '<small style="color:#a8a8a8">'+esc(p.name||"")+'</small></div>'+
 (mutual?
 '<button type="button" class="white" onclick="chatWith(\''+p.id+'\')">Message</button>':
@@ -1116,21 +1300,64 @@ rel.followers.includes(p.id)?"Follow back":"Follow")+
 '</button>')+'</div>';
 }
 
-async function getBio(id){
+async function getExtra(id,type){
 const r=await sb.from("posts").select("*")
-.eq("user_id",id).eq("type","bio")
+.eq("user_id",id).eq("type",type)
 .order("created_at",{ascending:false});
-return r.data&&r.data[0]?r.data[0].text:"";
+return r.data&&r.data[0]?r.data[0]:null;
 }
 async function saveBio(){
 await sb.from("posts").delete()
-.eq("user_id",user.id).eq("type","bio");
-const r=await sb.from("posts").insert({
+.eq("user_id",user.id).in("type",["bio","link"]);
+await sb.from("posts").insert({
 user_id:user.id,type:"bio",
 text:$("editBio").value,image:""});
-if(r.error)return msg("خطأ: "+r.error.message);
+if($("editLink").value.trim())
+await sb.from("posts").insert({
+user_id:user.id,type:"link",
+text:$("editLink").value.trim(),image:""});
 $("myBio").textContent=$("editBio").value;
-msg("تحفظ البيو ✅");
+$("myLink").textContent=$("editLink").value.trim()?
+"🔗 "+$("editLink").value.trim():"";
+msg("تحفظ البيو والرابط ✅");
+}
+async function toggleVerified(){
+if(verifiedIds.has(user.id)){
+await sb.from("posts").delete()
+.eq("user_id",user.id).eq("type","verified");
+msg("تحيدات Verified");
+}else{
+await sb.from("posts").insert({
+user_id:user.id,type:"verified",text:"",image:""});
+msg("وليتي Verified ☑️");
+}
+await loadVerified();loadPosts();loadProfile();
+}
+async function addHighlight(){
+const s=await getExtra(user.id,"story");
+if(!s||!s.image)
+return msg("حط ستوري بتصويرة اللول");
+const title=prompt("سمية Highlight","⭐");
+if(!title)return;
+const r=await sb.from("posts").insert({
+user_id:user.id,type:"highlight",
+text:title,image:s.image});
+if(r.error)return msg("خطأ: "+r.error.message);
+msg("تزاد Highlight ⭐");loadProfile();
+}
+async function loadHighlights(uid,el){
+const r=await sb.from("posts").select("*")
+.eq("user_id",uid).eq("type","highlight")
+.order("created_at",{ascending:false});
+$(el).innerHTML=(r.data||[]).map(h=>
+'<div class="highlight" onclick="msg(\''+
+esc(h.text)+'\')"><img src="'+h.image+'"><small>'+
+esc(h.text)+'</small></div>').join("");
+}
+function toggleArchiveView(){
+const b=$("archiveBox");
+b.style.display=b.style.display=="none"?"block":"none";
+loadProfile();
 }
 async function saveProfile(){
 const name=$("editName").value.trim();
@@ -1158,12 +1385,21 @@ const a=await sb.from("posts").select("*")
 .eq("user_id",user.id).in("type",["text","image"])
 .order("created_at",{ascending:false});
 const rel=await relations();
-$("postsCount").textContent=(a.data||[]).length;
+const visible=(a.data||[]).filter(p=>!archived.includes(p.id));
+$("postsCount").textContent=visible.length;
 $("followersCount").textContent=rel.followers.length;
 $("followingCount").textContent=rel.following.length;
-const bio=await getBio(user.id);
-$("myBio").textContent=bio;$("editBio").value=bio;
-$("myPosts").innerHTML=gridImgs(a.data||[]);
+const bio=await getExtra(user.id,"bio");
+const link=await getExtra(user.id,"link");
+$("myBio").textContent=bio?bio.text:"";
+$("editBio").value=bio?bio.text:"";
+$("myLink").textContent=link?"🔗 "+link.text:"";
+$("editLink").value=link?link.text:"";
+$("myName").innerHTML=esc(profile.name||"")+vBadge(user.id);
+$("myPosts").innerHTML=gridImgs(visible);
+$("archivePosts").innerHTML=gridImgs(
+(a.data||[]).filter(p=>archived.includes(p.id)));
+loadHighlights(user.id,"highlights");
 if(saved.length){
 const sp=await sb.from("posts").select("*").in("id",saved);
 $("savedPosts").innerHTML=gridImgs(sp.data||[]);
@@ -1177,9 +1413,13 @@ await getPeople();
 viewing=allPeople.find(p=>p.id==id);
 if(!viewing)return;
 show("userPage");
-$("uUserTop").textContent=viewing.username||"";
+$("uUserTop").innerHTML=
+esc(viewing.username||"")+vBadge(id);
 $("uName").textContent=viewing.name||"";
-$("uBio").textContent=await getBio(id);
+const bio=await getExtra(id,"bio");
+const link=await getExtra(id,"link");
+$("uBio").textContent=bio?bio.text:"";
+$("uLink").textContent=link?"🔗 "+link.text:"";
 $("uStatus").innerHTML=statusHTML(id);
 $("uAvatar").src=viewing.avatar||AV;
 const a=await sb.from("posts").select("*")
@@ -1193,6 +1433,7 @@ $("uPostsCount").textContent=(a.data||[]).length;
 $("uFollowersCount").textContent=(f1.data||[]).length;
 $("uFollowingCount").textContent=(f2.data||[]).length;
 $("uPosts").innerHTML=gridImgs(a.data||[]);
+loadHighlights(id,"uHighlights");
 const rel=await relations();
 $("uFollowBtn").textContent=
 rel.following.includes(id)?"Following":
@@ -1290,7 +1531,8 @@ return '<div class="notif">'+
 '<img class="avatar clickable" src="'+(p.avatar||AV)+
 '" onclick="openProfile(\''+p.id+'\')">'+
 '<div class="info"><b>'+esc(p.username||p.name||"")+
-'</b> '+esc(i.text)+'<br><small style="color:#a8a8a8">'+
+'</b>'+vBadge(p.id)+' '+esc(i.text)+
+'<br><small style="color:#a8a8a8">'+
 fmtTime(i.t)+'</small></div>'+
 (i.request?
 '<button type="button" style="width:auto" onclick="followUser(\''+
@@ -1304,7 +1546,43 @@ if(m.kind=="image")return "📸 تصويرة";
 if(m.kind=="audio")return "🎤 صوت";
 return m.text||"";
 }
+async function loadNotes(){
+const since=new Date(Date.now()-24*3600*1000).toISOString();
+const r=await sb.from("posts").select("*")
+.eq("type","note").gte("created_at",since)
+.order("created_at",{ascending:false});
+const pr=await sb.from("profiles").select("*");
+const rel=await relations();
+const latest={};
+(r.data||[]).forEach(n=>{
+if(!latest[n.user_id])latest[n.user_id]=n;
+});
+let html='<div class="story" onclick="setNote()">'+
+'<div class="noteBubble">Note...</div>'+
+'<img src="'+(profile.avatar||AV)+'"><small>Your note</small></div>';
+Object.values(latest)
+.filter(n=>n.user_id!=user.id&&
+rel.mutual.includes(n.user_id))
+.forEach(n=>{
+const u=(pr.data||[]).find(p=>p.id==n.user_id)||{};
+html+='<div class="story" onclick="chatWith(\''+n.user_id+'\')">'+
+'<div class="noteBubble">'+esc(n.text)+'</div>'+
+'<img src="'+(u.avatar||AV)+'"><small>'+
+esc(u.username||u.name||"")+'</small></div>';
+});
+$("notesRow").innerHTML=html;
+}
+async function setNote(){
+const t=prompt("كتب النوت ديالك");
+if(!t)return;
+await sb.from("posts").delete()
+.eq("user_id",user.id).eq("type","note");
+await sb.from("posts").insert({
+user_id:user.id,type:"note",text:t.slice(0,60),image:""});
+msg("تحطات النوت ✅");loadNotes();
+}
 async function loadPeople(q){
+loadNotes();
 const rel=await relations();
 const people=(await getPeople())
 .filter(p=>rel.mutual.includes(p.id));
@@ -1330,7 +1608,7 @@ name:(p.name||"")+" "+(p.username||""),
 html:'<div class="person clickable" onclick="chatWith(\''+p.id+'\')">'+
 '<img class="avatar" src="'+(p.avatar||AV)+'">'+
 '<div class="info"><b>'+
-esc(nicknames[p.id]||p.username||p.name||"")+'</b> '+
+esc(nicknames[p.id]||p.username||p.name||"")+'</b>'+vBadge(p.id)+' '+
 (unread?'<span class="badge">'+unread+'</span>':"")+
 '<div class="lastMsg">'+
 esc(last?preview(last):statusHTML(p.id).replace(/<[^>]+>/g,""))+
@@ -1432,9 +1710,9 @@ show("chat");
 document.body.classList.add("inChat");
 $("peopleBox").style.display="none";
 $("talkBox").style.display="block";
-$("talkName").textContent=
+$("talkName").innerHTML=esc(
 nicknames[talkWith.id]||talkWith.username||
-talkWith.name||"مستخدم";
+talkWith.name||"مستخدم")+vBadge(talkWith.id);
 $("talkStatus").innerHTML=talkWith.isGroup?
 "Group":statusHTML(talkWith.id);
 $("talkAvatar").src=talkWith.avatar||AV;
@@ -1528,7 +1806,7 @@ disappearing=disappearing.includes(id)?
 disappearing.filter(x=>x!=id):[...disappearing,id];
 LS.set("disappearing",disappearing);
 msg(disappearing.includes(id)?
-"الميساجات غادي يختفيو من بعد دقيقة":"تحيد الاختفاء");
+"Vanish mode تشعل":"تحيد Vanish mode");
 openChatInfo();
 }
 function togglePin(id){
@@ -1633,8 +1911,11 @@ try{
 const stream=await navigator.mediaDevices
 .getUserMedia({audio:true});
 recorder=new MediaRecorder(stream);audioChunks=[];
+recordStart=Date.now();
 recorder.ondataavailable=e=>audioChunks.push(e.data);
 recorder.onstop=()=>{
+const secs=Math.max(1,
+Math.round((Date.now()-recordStart)/1000));
 stream.getTracks().forEach(t=>t.stop());
 $("micBtn").classList.remove("rec");
 $("micBtn").textContent="🎤";
@@ -1643,7 +1924,7 @@ type:recorder.mimeType||"audio/webm"});
 recorder=null;
 if(blob.size>900000)return msg("الصوت طويل بزاف");
 const r=new FileReader();
-r.onload=()=>insertMsg(r.result,"audio");
+r.onload=()=>insertMsg(r.result+"|"+secs,"audio");
 r.readAsDataURL(blob);
 };
 recorder.start();
@@ -1712,11 +1993,14 @@ if(m.kind=="image"){
 body='<img src="'+m.text+'">';
 extraClass=" imgBubble";
 }else if(m.kind=="audio"){
+const parts=String(m.text).split("|");
+const src=parts[0],secs=Number(parts[1]||0);
 body='<div class="audioBox">'+
 '<button type="button" onclick="toggleAudio(this)">▶</button>'+
 '<span class="wave">▂▅▃▇▅▂▆▃</span>'+
-'<span class="dur">0:00</span>'+
-'<audio preload="metadata" src="'+m.text+
+'<span class="dur" '+(secs?'data-fixed="1"':"")+'>'+
+fmtDur(secs)+'</span>'+
+'<audio preload="metadata" src="'+src+
 '" onloadedmetadata="audioMeta(this)"></audio></div>';
 }else if(isEmojiOnly(m.text)){
 body=esc(m.text);extraClass=" emojiBubble";
@@ -1727,6 +2011,8 @@ let h='<div class="bubble '+
 h+=' onpointerdown="pressStart(this)"';
 h+=' onpointerup="pressEnd()"';
 h+=' onpointerleave="pressEnd()"';
+h+=' ontouchstart="swipeStart(event)"';
+h+=' ontouchend="swipeEnd(event,\''+plain+'\')"';
 h+=' oncontextmenu="return false"';
 if(m.sender_id==user.id&&color&&!extraClass)
 h+=' style="background:'+color+'"';
@@ -1736,7 +2022,8 @@ h+='<b>'+esc(nameOf(m.sender_id))+'</b><br>';
 if(m.reply_text)
 h+='<div class="replyBox">↩ '+esc(m.reply_text)+'</div>';
 h+=body;
-if(m.reaction)h+='<div>'+esc(m.reaction)+'</div>';
+if(m.reaction)
+h+='<span class="reactionBadge">'+esc(m.reaction)+'</span>';
 h+='<div class="msgBtns">';
 h+='<button type="button" onclick="setReply(\''+plain+'\')">↩</button>';
 h+='<button type="button" onclick="reactMsg(\''+m.id+'\')">❤️</button>';
