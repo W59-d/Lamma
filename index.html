@@ -8,8 +8,8 @@
 <style>
 *{box-sizing:border-box}
 body{font-family:sans-serif;background:#000;color:#fff;margin:0;padding:12px 12px 78px}
-body.typing{padding-bottom:12px}
-body.typing .nav{display:none}
+body.typing,body.inChat{padding-bottom:12px}
+body.typing .nav,body.inChat .nav{display:none}
 .logo{font-size:38px;font-weight:900;text-align:center;margin:22px 0 4px}
 .sub{text-align:center;color:#a8a8a8;margin-bottom:18px}
 .card{background:#000;border:1px solid #262626;border-radius:16px;padding:14px;margin:10px 0}
@@ -18,7 +18,7 @@ button{background:#0095f6;border:0;font-weight:bold}
 button:active{transform:scale(.97)}
 .white{background:#363636;color:#fff;border:0}
 .danger{background:#262626;color:#ed4956;border:0}
-#msg{background:#262626;color:#fff;padding:12px;border-radius:12px;text-align:center;font-weight:bold;display:none;margin:8px 0}
+#msg{background:#262626;color:#fff;padding:12px;border-radius:12px;text-align:center;font-weight:bold;display:none;margin:8px 0;position:relative;z-index:60}
 img.post{width:100%;border-radius:8px;margin:4px 0}
 .avatar{width:48px;height:48px;border-radius:50%;object-fit:cover}
 .row{display:flex;gap:10px;align-items:center}
@@ -33,22 +33,33 @@ h2{font-size:20px}
 .person button{width:auto;padding:8px 14px}
 .lastMsg{color:#a8a8a8;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .time{font-size:12px;color:#a8a8a8}
+#talkBox{border-radius:16px;padding:6px;background-size:cover;background-position:center;min-height:70vh}
 #msgs{display:flex;flex-direction:column;gap:8px;min-height:200px;margin:10px 0}
 .bubble{max-width:78%;padding:9px 14px;border-radius:22px;line-height:1.5;word-break:break-word;-webkit-touch-callout:none;user-select:none}
-.bubble img{max-width:100%;border-radius:16px;display:block}
-.bubble audio{width:220px;max-width:100%}
+.bubble img{max-width:100%;border-radius:18px;display:block}
+.imgBubble{padding:0;background:transparent!important;max-width:65%}
+.emojiBubble{padding:0;background:transparent!important;font-size:52px;line-height:1.1}
 .me{align-self:flex-start;background:#3797f0;color:#fff}
 .them{align-self:flex-end;background:#262626;color:#fff}
 .meta{font-size:11px;opacity:.75;margin-top:3px}
+.seen{align-self:flex-start;font-size:12px;color:#a8a8a8;margin-top:-4px}
 .replyBox{background:rgba(0,0,0,.25);border-right:3px solid #fff;padding:5px 8px;border-radius:8px;font-size:13px;margin-bottom:5px}
 .msgBtns{display:none;gap:4px;margin-top:4px}
 .bubble.showBtns .msgBtns{display:flex}
-.msgBtns button{width:auto;padding:1px 7px;margin:0;font-size:13px;background:rgba(255,255,255,.18)}
-.sendRow{display:flex;gap:6px;align-items:center;position:sticky;bottom:0;background:#000;padding:6px 0;z-index:15}
-.sendRow input{flex:1;border-radius:30px}
-.sendRow button{width:58px;border-radius:30px}
-.sendRow label,.mic{background:#262626;border-radius:50%;padding:11px;cursor:pointer;width:46px;text-align:center}
-.mic.rec{background:#ed4956}
+.msgBtns button{width:auto;padding:1px 7px;margin:0;font-size:13px;background:rgba(0,0,0,.35)}
+.audioBox{display:flex;align-items:center;gap:10px;min-width:190px}
+.audioBox button{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.25);padding:0;margin:0}
+.audioBox .wave{flex:1;letter-spacing:2px;opacity:.85}
+.audioBox audio{display:none}
+.sendRow{display:flex;gap:2px;align-items:center;position:sticky;bottom:6px;background:#262626;border-radius:30px;padding:4px 6px;z-index:15}
+.sendRow input{flex:1;border:0;background:transparent;margin:0;padding:10px 6px;min-width:0}
+.sendRow input:focus{outline:none}
+.sendRow .ic{width:38px;height:38px;min-width:38px;border-radius:50%;background:transparent;padding:0;margin:0;font-size:21px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sendRow .cam{background:#0095f6}
+.sendRow .sendBtn{display:none;width:auto;padding:8px 12px;border-radius:30px}
+.sendRow.hasText .hideWhenText{display:none}
+.sendRow.hasText .sendBtn{display:block}
+.mic.rec{background:#ed4956!important}
 #replyBar{display:none;background:#262626;border-radius:12px;padding:8px;margin:6px 0}
 #replyBar button{width:auto;padding:4px 10px}
 .stats{display:flex;flex:1;text-align:center}
@@ -66,7 +77,7 @@ h2{font-size:20px}
 .offline{color:#a8a8a8;font-size:13px}
 #typing{color:#a8a8a8;font-size:13px;min-height:20px}
 .topbar{display:flex;align-items:center;justify-content:space-between}
-.iconBtn{width:44px;height:44px;border-radius:50%;background:#000;font-size:23px;padding:0}
+.iconBtn{width:44px;height:44px;border-radius:50%;background:transparent;font-size:23px;padding:0}
 .checkRow{display:flex;gap:8px;align-items:center;background:#262626;border-radius:12px;padding:8px;margin:6px 0}
 .checkRow input{width:auto}
 .tools{display:flex;gap:6px}
@@ -109,8 +120,9 @@ canvas#drawCanvas{width:100%;border-radius:12px;touch-action:none;background:#ff
 .commentSend input{flex:1;border-radius:30px}
 .commentSend button{width:70px;border-radius:30px}
 body.light{background:#fff;color:#000}
-body.light .card,body.light .nav,body.light .sendRow,body.light .commentSend{background:#fff;border-color:#dbdbdb}
+body.light .card,body.light .nav,body.light .commentSend{background:#fff;border-color:#dbdbdb}
 body.light input,body.light textarea,body.light select{background:#efefef;color:#000}
+body.light .sendRow input{background:transparent}
 body.light .them{background:#efefef;color:#000}
 body.light .nav svg,body.light .iconBtn svg{stroke:#000}
 </style>
@@ -236,7 +248,12 @@ onblur="document.body.classList.remove('typing')">
 <div class="clickable" style="flex:1" onclick="openChatInfo()">
 <b id="talkName"></b><br><small id="talkStatus"></small>
 </div>
-<button type="button" class="iconBtn" onclick="openChatInfo()">⋯</button>
+<button type="button" class="iconBtn" onclick="msg('المكالمات من بعد 📞')">
+<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-3 2a13 13 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>
+</button>
+<button type="button" class="iconBtn" onclick="msg('مكالمة الفيديو من بعد 📹')">
+<svg viewBox="0 0 24 24"><rect x="3" y="7" width="12" height="10" rx="2"/><path d="m15 10 6-3v10l-6-3"/></svg>
+</button>
 </div>
 <input id="msgSearch" placeholder="🔍 قلب في الميساجات" style="display:none" oninput="lastMsgSig='';loadMsgs()">
 <div id="typing"></div>
@@ -244,16 +261,22 @@ onblur="document.body.classList.remove('typing')">
 <div id="replyBar"><span id="replyText"></span>
 <button type="button" onclick="cancelReply()">✖</button></div>
 <div class="stickers" id="stickers"></div>
-<div class="sendRow">
-<label>📸<input type="file" accept="image/*" style="display:none" onchange="sendImg(this)"></label>
-<button type="button" class="mic" id="micBtn" onclick="toggleVoice()">🎤</button>
-<button type="button" class="mic" onclick="toggleStickers()">😂</button>
+<div class="sendRow" id="sendRow">
+<label class="ic cam">📷
+<input type="file" accept="image/*" capture="environment" style="display:none" onchange="sendImg(this)">
+</label>
 <input type="text" id="msgText" placeholder="Message..."
-oninput="sendTyping()"
+oninput="sendTyping();toggleSendBtn()"
 onfocus="document.body.classList.add('typing');setTimeout(scrollChatBottom,300)"
 onblur="setTimeout(()=>document.body.classList.remove('typing'),200)"
 onkeydown="if(event.key=='Enter')sendMsg()">
-<button type="button" onclick="sendMsg()">➤</button>
+<button type="button" class="ic mic hideWhenText" id="micBtn" onclick="toggleVoice()">🎤</button>
+<label class="ic hideWhenText">🖼️
+<input type="file" accept="image/*" style="display:none" onchange="sendImg(this)">
+</label>
+<button type="button" class="ic hideWhenText" onclick="toggleStickers()">😊</button>
+<button type="button" class="ic hideWhenText" onclick="toggleStickers()">＋</button>
+<button type="button" class="sendBtn" onclick="sendMsg()">Send</button>
 </div>
 </div>
 </section>
@@ -272,6 +295,10 @@ onkeydown="if(event.key=='Enter')sendMsg()">
 <div onclick="showOptions()"><span>⋯</span><small>Options</small></div>
 </div>
 <div class="menuRow" onclick="chatColor()"><span>🎨 Theme</span><span>›</span></div>
+<label class="menuRow"><span>🖼️ خلفية المحادثة</span><span>›</span>
+<input type="file" accept="image/*" style="display:none" onchange="setChatBg(this)">
+</label>
+<div class="menuRow" onclick="removeChatBg()"><span>🧹 حيد الخلفية</span><span>›</span></div>
 <div class="menuRow" onclick="setNickname()"><span>✏️ Nickname</span><span>›</span></div>
 <div class="menuRow" onclick="toggleDisappearing()"><span>⏰ Disappearing messages</span><span id="disappearState">Off ›</span></div>
 <div class="menuRow" onclick="togglePin(talkWith.id)"><span>📌 Pin chat</span><span>›</span></div>
@@ -449,15 +476,41 @@ el.classList.toggle("showBtns");
 if(navigator.vibrate)navigator.vibrate(30);
 },450);
 }
-function pressEnd(){
-clearTimeout(pressTimer);
-}
+function pressEnd(){clearTimeout(pressTimer)}
 function tapPost(img,postId){
 const now=Date.now();
-if(now-lastTap<350){
-lastTap=0;
-doubleLike(img,postId);
-}else lastTap=now;
+if(now-lastTap<350){lastTap=0;doubleLike(img,postId)}
+else lastTap=now;
+}
+function toggleSendBtn(){
+$("sendRow").classList.toggle(
+"hasText",$("msgText").value.trim().length>0);
+}
+function fmtDur(s){
+if(!isFinite(s)||s<0)s=0;
+s=Math.round(s);
+return Math.floor(s/60)+":"+
+String(s%60).padStart(2,"0");
+}
+function audioMeta(a){
+const label=a.parentElement.querySelector(".dur");
+if(a.duration===Infinity){
+a.currentTime=1e10;
+a.ontimeupdate=()=>{
+a.ontimeupdate=null;a.currentTime=0;
+label.textContent=fmtDur(a.duration);
+};
+}else label.textContent=fmtDur(a.duration);
+}
+function toggleAudio(btn){
+const a=btn.parentElement.querySelector("audio");
+document.querySelectorAll("#msgs audio").forEach(x=>{
+if(x!==a){x.pause();
+x.parentElement.querySelector("button").textContent="▶"}
+});
+if(a.paused){a.play();btn.textContent="⏸"}
+else{a.pause();btn.textContent="▶"}
+a.onended=()=>btn.textContent="▶";
 }
 
 try{
@@ -483,6 +536,7 @@ let blocked=LS.get("blocked",[]),saved=LS.get("saved",[]);
 let hiddenMsgs=LS.get("hiddenMsgs",[]);
 let commentLikes=LS.get("commentLikes",{});
 let chatColors=LS.get("chatColors",{});
+let chatBgs=LS.get("chatBgs",{});
 let nicknames=LS.get("nicknames",{});
 let disappearing=LS.get("disappearing",[]);
 
@@ -493,6 +547,10 @@ lastPage=id;
 .forEach(x=>$(x).style.display=x==id?"block":"none");
 hideOptions();
 document.body.classList.remove("typing");
+if(id!="chat"&&id!="chatInfo")
+document.body.classList.remove("inChat");
+if(id=="chatInfo")
+document.body.classList.add("inChat");
 window.scrollTo(0,0);
 }
 function historyBack(){show(viewing?"userPage":"profilePage")}
@@ -1241,7 +1299,7 @@ p.id+'\');setTimeout(loadNotifs,600)">Follow back</button>':"")+
 }
 
 function preview(m){
-if(m.deleted)return "تمسح الميساج";
+if(m.deleted)return "";
 if(m.kind=="image")return "📸 تصويرة";
 if(m.kind=="audio")return "🎤 صوت";
 return m.text||"";
@@ -1262,7 +1320,7 @@ const b=await sb.from("messages").select("*")
 gmsgs=b.data||[];
 }
 let rows=people.map(p=>{
-const mine=(a.data||[]).filter(m=>!m.group_id&&
+const mine=(a.data||[]).filter(m=>!m.group_id&&!m.deleted&&
 (m.sender_id==p.id||m.receiver_id==p.id));
 const unread=mine.filter(m=>
 m.sender_id==p.id&&!m.read_at).length;
@@ -1280,7 +1338,7 @@ esc(last?preview(last):statusHTML(p.id).replace(/<[^>]+>/g,""))+
 (last?fmtTime(last.created_at):"")+'</div></div>'};
 });
 groups.forEach(g=>{
-const mine=gmsgs.filter(m=>m.group_id==g.id);
+const mine=gmsgs.filter(m=>m.group_id==g.id&&!m.deleted);
 const last=mine[0];
 rows.push({id:g.id,t:last?last.created_at:g.created_at,
 name:g.title,
@@ -1364,8 +1422,14 @@ talkWith=allPeople.find(p=>p.id==id);
 if(!talkWith)return;
 openTalk();
 }
+function applyChatBg(){
+const bg=chatBgs[talkWith.id];
+$("talkBox").style.backgroundImage=
+bg?'url("'+bg+'")':"none";
+}
 function openTalk(){
 show("chat");
+document.body.classList.add("inChat");
 $("peopleBox").style.display="none";
 $("talkBox").style.display="block";
 $("talkName").textContent=
@@ -1377,6 +1441,8 @@ $("talkAvatar").src=talkWith.avatar||AV;
 $("msgSearch").style.display="none";
 $("msgSearch").value="";
 $("stickers").style.display="none";
+$("msgText").value="";toggleSendBtn();
+applyChatBg();
 lastMsgSig="";
 cancelReply();loadMsgs(true);
 if(chatTimer)clearInterval(chatTimer);
@@ -1384,7 +1450,7 @@ chatTimer=setInterval(()=>loadMsgs(),4000);
 }
 function backToPeople(){
 talkWith=null;cancelReply();lastMsgSig="";
-document.body.classList.remove("typing");
+document.body.classList.remove("typing","inChat");
 if(chatTimer){clearInterval(chatTimer);chatTimer=null}
 $("talkBox").style.display="none";
 $("peopleBox").style.display="block";
@@ -1418,6 +1484,7 @@ openProfile(talkWith.id);
 }
 function infoSearch(){
 show("chat");
+document.body.classList.add("inChat");
 $("msgSearch").style.display="block";
 $("msgSearch").focus();
 }
@@ -1482,7 +1549,8 @@ hiddenMsgs=[...new Set([...hiddenMsgs,
 ...(window._currentMsgs||[]).map(m=>m.id)])];
 LS.set("hiddenMsgs",hiddenMsgs);
 lastMsgSig="";
-msg("تمسحات من عندك ✅");show("chat");loadMsgs(true);
+msg("تمسحات من عندك ✅");show("chat");
+document.body.classList.add("inChat");loadMsgs(true);
 }
 function chatColor(){
 const c=prompt("green, blue, purple, pink, black","purple");
@@ -1491,6 +1559,18 @@ purple:"#9333ea",pink:"#d62976",black:"#262626"};
 if(!map[c])return;
 chatColors[talkWith.id]=map[c];
 LS.set("chatColors",chatColors);msg("تبدل الثيم 🎨");
+}
+async function setChatBg(input){
+if(!input.files[0])return;
+chatBgs[talkWith.id]=await compress(input.files[0]);
+LS.set("chatBgs",chatBgs);
+msg("تبدلات الخلفية 🖼️");
+show("chat");document.body.classList.add("inChat");
+applyChatBg();
+}
+function removeChatBg(){
+delete chatBgs[talkWith.id];
+LS.set("chatBgs",chatBgs);msg("تحيدات الخلفية");
 }
 
 function setReply(t){
@@ -1524,11 +1604,13 @@ lastMsgSig="";loadMsgs();
 function sendMsg(){
 const t=$("msgText").value.trim();
 if(!t||!talkWith)return;
-$("msgText").value="";insertMsg(t,"text");
+$("msgText").value="";toggleSendBtn();
+insertMsg(t,"text");
 }
 async function sendImg(input){
 if(!input.files[0]||!talkWith)return;
 insertMsg(await compress(input.files[0]),"image");
+input.value="";
 }
 function toggleStickers(){
 const b=$("stickers");
@@ -1589,6 +1671,10 @@ await sb.from("messages")
 .eq("id",id).eq("sender_id",user.id);
 lastMsgSig="";loadMsgs();
 }
+function isEmojiOnly(t){
+return t&&t.length<=8&&
+/^[\p{Extended_Pictographic}\s️]+$/u.test(t);
+}
 async function loadMsgs(forceBottom){
 if(!talkWith)return;
 let q=sb.from("messages").select("*").order("created_at");
@@ -1609,28 +1695,40 @@ const nearBottom=forceBottom||
 document.body.scrollHeight-350);
 lastMsgSig=sig;
 const list=all.filter(m=>
-!hiddenMsgs.includes(m.id)&&
+!m.deleted&&!hiddenMsgs.includes(m.id)&&
 (!search||(m.text||"").includes(search)));
 window._currentMsgs=all;
 const nameOf=id=>id==user.id?
 (profile.username||"نتا"):
 ((allPeople.find(p=>p.id==id)||{}).username||"مستخدم");
 const color=chatColors[talkWith.id]||"";
-$("msgs").innerHTML=list.map(m=>{
-let body;
-if(m.deleted)body="تمسح الميساج";
-else if(m.kind=="image")body='<img src="'+m.text+'">';
-else if(m.kind=="audio")
-body='<audio controls src="'+m.text+'"></audio>';
-else body=esc(m.text);
+let lastOwn=-1;
+list.forEach((m,i)=>{
+if(m.sender_id==user.id)lastOwn=i;
+});
+$("msgs").innerHTML=list.map((m,i)=>{
+let body,extraClass="";
+if(m.kind=="image"){
+body='<img src="'+m.text+'">';
+extraClass=" imgBubble";
+}else if(m.kind=="audio"){
+body='<div class="audioBox">'+
+'<button type="button" onclick="toggleAudio(this)">▶</button>'+
+'<span class="wave">▂▅▃▇▅▂▆▃</span>'+
+'<span class="dur">0:00</span>'+
+'<audio preload="metadata" src="'+m.text+
+'" onloadedmetadata="audioMeta(this)"></audio></div>';
+}else if(isEmojiOnly(m.text)){
+body=esc(m.text);extraClass=" emojiBubble";
+}else body=esc(m.text);
 const plain=esc(preview(m)).replace(/'/g,"");
 let h='<div class="bubble '+
-(m.sender_id==user.id?"me":"them")+'"';
+(m.sender_id==user.id?"me":"them")+extraClass+'"';
 h+=' onpointerdown="pressStart(this)"';
 h+=' onpointerup="pressEnd()"';
 h+=' onpointerleave="pressEnd()"';
 h+=' oncontextmenu="return false"';
-if(m.sender_id==user.id&&color)
+if(m.sender_id==user.id&&color&&!extraClass)
 h+=' style="background:'+color+'"';
 h+='>';
 if(talkWith.isGroup&&m.sender_id!=user.id)
@@ -1639,10 +1737,6 @@ if(m.reply_text)
 h+='<div class="replyBox">↩ '+esc(m.reply_text)+'</div>';
 h+=body;
 if(m.reaction)h+='<div>'+esc(m.reaction)+'</div>';
-h+='<div class="meta">'+fmtTime(m.created_at)+
-(m.sender_id==user.id&&!talkWith.isGroup?
-(m.read_at?" ✓✓":" ✓"):"")+'</div>';
-if(!m.deleted){
 h+='<div class="msgBtns">';
 h+='<button type="button" onclick="setReply(\''+plain+'\')">↩</button>';
 h+='<button type="button" onclick="reactMsg(\''+m.id+'\')">❤️</button>';
@@ -1650,9 +1744,11 @@ if(m.sender_id==user.id&&m.kind=="text")
 h+='<button type="button" onclick="editMsg(\''+m.id+'\',\''+plain+'\')">✏️</button>';
 if(m.sender_id==user.id)
 h+='<button type="button" onclick="deleteMsg(\''+m.id+'\')">🗑️</button>';
-h+='</div>';
-}
-return h+'</div>';
+h+='</div></div>';
+if(i===lastOwn&&!talkWith.isGroup)
+h+='<div class="seen">'+
+(m.read_at?"Seen":"Sent")+" · "+fmtTime(m.created_at)+'</div>';
+return h;
 }).join("")||
 "<p style='text-align:center;color:#a8a8a8'>بدا الهضرة 💬</p>";
 if(nearBottom)setTimeout(scrollChatBottom,50);
@@ -1675,7 +1771,9 @@ if(!s){s=document.createElement("style");
 s.id="themeStyle";document.head.appendChild(s)}
 s.textContent="button{background:"+c+"}"+
 ".white{background:#363636;color:#fff}"+
-".nav button{background:transparent}";
+".nav button{background:transparent}"+
+".sendRow .ic{background:transparent}"+
+".sendRow .cam{background:#0095f6}";
 }
 function setFont(v){
 document.body.style.fontSize=v+"px";LS.set("font",v);
